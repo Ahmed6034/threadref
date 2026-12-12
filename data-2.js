@@ -940,3 +940,21 @@ window.TR_VER="2026-12-12i";
   if(document.body) show();
 })();
 window.TR_VER="2026-12-12j";
+/* Pipe ID check: the ID must reconcile with the OD and wall the same row states. Where the source
+   table's own figures do not reconcile, the ID shown is OD minus twice the wall, and the row says so. */
+(function(){
+  var R=window.TR_ROWS||[],i,fixed=0;
+  for(i=0;i<R.length;i++){
+    var r=R[i];
+    if(r.pipeId==null||r.wall==null||r.od==null) continue;
+    var calc=Math.round((r.od-2*r.wall)*1000)/1000;
+    if(Math.abs(calc-r.pipeId)>0.006){
+      r.pipeIdSource=r.pipeId;
+      r.pipeId=calc;
+      r.notes=(r.notes||'')+' Pipe ID shown as '+calc+' in is the OD less twice the wall. The source table prints '+r.pipeIdSource+' in for this weight, which does not match its own OD and wall.';
+      fixed++;
+    }
+  }
+  if(window.TR_VALIDATION) window.TR_VALIDATION.pipeIdFixed=fixed; else window.TR_VALIDATION={pipeIdFixed:fixed};
+})();
+window.TR_VER="2026-12-12k";
