@@ -681,12 +681,12 @@ function load(){
     if(raw){
       var s=JSON.parse(raw);
       if(s&&Array.isArray(s.rows)){
-        if(s.dataVer!==DATA_VER){
-          var mine=s.rows.filter(function(r){return !r.seed;});
-          s.rows=seedRows().concat(mine);
-          s.dataVer=DATA_VER;
-          saveState(s);
-        }
+        /* The shipped catalogue is always rebuilt from this build's DATA, so a device that
+           still holds an older copy gets the new rows. Rows the user imported are kept. */
+        var mine=s.rows.filter(function(r){return !r.seed;});
+        var rebuilt=seedRows().concat(mine);
+        if(rebuilt.length!==s.rows.length||s.dataVer!==DATA_VER){saveState({v:2,dataVer:DATA_VER,rows:rebuilt,filters:s.filters||{},lang:s.lang});}
+        s.rows=rebuilt;s.dataVer=DATA_VER;
         ensureIds(s.rows);
         return s;
       }
