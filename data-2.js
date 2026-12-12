@@ -704,7 +704,7 @@ window.TR_VER='2026-12-12e';
     if(!sheet||sheet.getAttribute('data-cds')==='1') return;
     if(!sheet.querySelector('.sheet-head b')||!sheet.querySelector('.hint')) return;
     var r=findRow(sheet);
-    if(!r) return;
+    if(!r||r.thread==='Tenaris Blue (2018 torque reference)') return;
     sheet.setAttribute('data-cds','1');
     var rows='',any=false;
     for(var i=0;i<F.length;i++){
@@ -760,7 +760,7 @@ window.TR_VER='2026-12-12e';
       if(String(x.grade)!==grade)continue;
       if(maker&&String(x.maker||'')!==maker)continue;
       r=x;break;}
-    if(!r) return;
+    if(!r||r.thread==='Tenaris Blue (2018 torque reference)') return;
     sheet.setAttribute('data-cds','1');
     var rows='',any=false;
     for(var j=0;j<F.length;j++){var k=F[j][0],v=r[k];
@@ -1480,4 +1480,4 @@ function renderOlder(){
 }
 if(typeof document!=='undefined'&&typeof document.querySelector==='function')setInterval(renderOlder,250);
 })();
-window.TR_VER='2026-12-12Z3';
+window.TR_VER='2026-12-12Z4';
