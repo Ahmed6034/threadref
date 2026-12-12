@@ -564,3 +564,15 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
     }}
   window.TR_ROWS=kept;
 })();
+
+/* --- corrections pass three: drop the remaining duplicate of the VAM TOP HT 5-1/2 in 26.00 lb/ft rows. --- */
+(function(){
+  var R=window.TR_ROWS||[],seen={},kept=[],i,r,k;
+  for(i=0;i<R.length;i++){r=R[i];
+    if(r.thread==='VAM TOP HT'&&r.od===5.5&&r.weight===26){
+      k=r.grade; if(seen[k]){continue;} seen[k]=1;
+    }
+    kept.push(r);
+  }
+  window.TR_ROWS=kept;
+})();
