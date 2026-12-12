@@ -736,3 +736,44 @@ window.TR_VER='2026-12-12e';
   }
   boot();
 })();
+/* CDS display: poll for the open detail sheet and add the maker data sheet fields once. */
+(function(){
+  var F=[['minWallPct','Minimum wall thickness','%'],['plainEndWeight','Plain end weight','lb/ft'],['gradeType','Grade type',''],['minYield','Minimum yield strength','ksi'],['maxYield','Maximum yield strength','ksi'],['minUTS','Minimum ultimate tensile strength','ksi'],['pipeBodyYield','Pipe body yield strength','klb'],['internalYield','Internal yield pressure','psi'],['collapse','Collapse pressure','psi'],['connType','Connection type',''],['tensionEff','Tension efficiency','% pipe body'],['compressionEff','Compression efficiency','% pipe body'],['intPressureEff','Internal pressure efficiency','% pipe body'],['extPressureEff','External pressure efficiency','% pipe body'],['shoulderMin','Shouldering torque min','ft-lb'],['shoulderMax','Shouldering torque max','ft-lb'],['deltaTurnMin','Delta turn min','turns'],['deltaTurnMax','Delta turn max','turns'],['tensionStrength','Tension strength, with sealability','klb'],['compressionStrength','Compression strength, with sealability','klb'],['intPressureRes','Internal pressure resistance','psi'],['extPressureRes','External pressure resistance','psi'],['maxBendStructural','Maximum bending, structural','deg/100 ft'],['maxBendSeal','Maximum bending, with sealability','deg/100 ft'],['couplingFaceLoad','Maximum load on coupling face','klb']];
+  var D={'minWallPct':1,'deltaTurnMin':3,'deltaTurnMax':3,'plainEndWeight':2};
+  function f2(v,k){if(v==null||v==='')return '';if(typeof v==='number'){var d=(k in D)?D[k]:(Math.abs(v)<10?2:0);return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}return String(v);}
+  function od(s){var m=String(s).match(/^(\d+)(?:-(\d+)\/(\d+))?/);if(!m)return null;var v=parseFloat(m[1]);if(m[2])v+=parseFloat(m[2])/parseFloat(m[3]);return Math.round(v*1000)/1000;}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function run(){
+    var sheet=document.querySelector('#sheet-root .sheet');
+    if(!sheet) return;
+    if(sheet.getAttribute('data-cds')==='1') return;
+    var head=sheet.querySelector('.sheet-head b'), hint=sheet.querySelector('.hint');
+    if(!head||!hint) return;
+    var parts=String(hint.textContent||'').split('\u00b7').map(function(s){return s.trim();});
+    if(parts.length<3) return;
+    var odv=od(parts[0]), wt=parseFloat(parts[1]), grade=parts[2], maker=parts[3]||'';
+    var R=window.TR_ROWS||[], r=null;
+    for(var i=0;i<R.length;i++){var x=R[i];
+      if(x.thread!==String(head.textContent).trim())continue;
+      if(Math.abs((+x.od)-odv)>0.001)continue;
+      if(Math.abs((+x.weight)-wt)>0.02)continue;
+      if(String(x.grade)!==grade)continue;
+      if(maker&&String(x.maker||'')!==maker)continue;
+      r=x;break;}
+    if(!r) return;
+    sheet.setAttribute('data-cds','1');
+    var rows='',any=false;
+    for(var j=0;j<F.length;j++){var k=F[j][0],v=r[k];
+      if(v==null||v==='')continue;any=true;
+      rows+='<div class="kv"><span>'+esc(F[j][1])+(F[j][2]?' ('+esc(F[j][2])+')':'')+'</span><b>'+esc(f2(v,k))+'</b></div>';}
+    var html='<div class="sec-t">Connection data sheet</div>';
+    if(any){html+=rows;if(r.cdsNote)html+='<div class="hint" style="margin-top:6px">'+esc(r.cdsNote)+'</div>';}
+    else{html+='<div class="hint">The maker data sheet for this connection prints yield, collapse, efficiency, bending and coupling-face values. They are not in the app yet for this size and grade, so they are left out rather than estimated.</div>';}
+    var secs=sheet.querySelectorAll('.sec-t'), src=null;
+    for(var m=0;m<secs.length;m++){if(/^Source$/i.test((secs[m].textContent||'').trim())){src=secs[m];break;}}
+    var wrap=document.createElement('div');wrap.innerHTML=html;
+    while(wrap.firstChild){sheet.insertBefore(wrap.firstChild,src);}
+  }
+  setInterval(run,200);
+  document.addEventListener('click',function(){setTimeout(run,60);},true);
+})();
