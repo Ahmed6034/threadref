@@ -1,5 +1,5 @@
 var PREFIX='threadref-';
-var CACHE='threadref-v3';
+var CACHE='threadref-v5';
 var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
@@ -21,7 +21,7 @@ self.addEventListener('fetch',function(e){
   }
   /* the catalogue data files are network-first so a new catalogue arrives without a worker update */
   if(/data-\d+\.js$/.test(e.request.url)){
-    e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(res){
+    e.respondWith(fetch(e.request).then(function(res){
       var copy=res.clone();
       caches.open(CACHE).then(function(c){c.put(e.request,copy);});
       return res;
