@@ -536,3 +536,31 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
       r.notes=(r.notes||'')+' Drift '+r.drift+' in is the connection drift the maker publishes for this connection'+(r.driftType?' ('+r.driftType+' drift)':'')+'; the API 5CT drift for the same pipe body is '+api+' in.';
     }}
 })();
+
+/* --- corrections pass two: the VAM TOP HT 5-1/2 in 26.00 lb/ft rows were duplicated with the
+   7 in 26.00 lb/ft dimensions, and the API drift column is filled from the pipe body. --- */
+(function(){
+  var R=window.TR_ROWS||[],i,r,kept=[];
+  var tq={'L80':[12100,13400,14700],'T95':[13700,15200,16700],'P110':[15050,16650,18250],'Q125':[15650,17350,19050]};
+  for(i=0;i<R.length;i++){r=R[i];
+    if(r.thread==='VAM TOP HT'&&r.od===5.5&&r.weight===26&&Math.abs((r.wall||0)-0.362)<0.002){continue;} /* drop the duplicate */
+    if(r.thread==='VAM TOP HT'&&r.od===5.5&&r.weight===26){
+      r.wall=0.476;r.drift=4.423;r.driftType='API';r.cplID=4.485;r.cplOD=6.249;r.cplLen=10.75;r.makeupLoss=4.382;
+      if(tq[r.grade]){r.torqueMin=tq[r.grade][0];r.torque=tq[r.grade][1];r.torqueMax=tq[r.grade][2];
+        r.ver=(r.ver||[]).concat(['torqueMin','torque','torqueMax']);}
+      r.notes=(r.notes||'')+' Dimensions corrected against the VAM Book technical table (VAM TOP HT, 5-1/2 in 26.00 lb/ft) in the row-by-row audit.';
+    }
+    kept.push(r);
+  }
+  for(i=0;i<kept.length;i++){r=kept[i];
+    var id=(r.pipeId!=null)?r.pipeId:(r.wall!=null?(Math.round((r.od-2*r.wall)*1000)/1000):null);
+    if(r.drift==null||id==null||r.od>4.5)continue;
+    var api=Math.round((id-0.125)*1000)/1000;
+    if(Math.abs(api-r.drift)>0.0015){
+      r.driftApi=api;
+      if((r.notes||'').indexOf('API 5CT drift for the same pipe body')<0){
+        r.notes=(r.notes||'')+' Drift '+r.drift+' in is the connection drift the maker publishes for this connection'+(r.driftType?' ('+r.driftType+' drift)':'')+'; the API 5CT drift for the same pipe body is '+api+' in.';
+      }
+    }}
+  window.TR_ROWS=kept;
+})();
