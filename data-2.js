@@ -906,3 +906,37 @@ window.TR_VER="2026-12-12h";
   document.addEventListener('click',function(){setTimeout(tidy,80);},true);
 })();
 window.TR_VER="2026-12-12i";
+/* Catalogue validation, run before the app boots and before every commit: physically impossible
+   values are withheld rather than shown, and two rows with the same visible key that disagree on a
+   critical field are collapsed to one. What was withheld is reported in the app, not hidden. */
+(function(){
+  var R=window.TR_ROWS||[],keep=[],seen={},crit=['drift','cplOD','cplID','cplLen','makeupLoss','torque','cplLen'],removedDrift=0,removedDupe=0,i,j;
+  for(i=0;i<R.length;i++){
+    var r=R[i];
+    if(r.drift!=null&&r.od!=null&&r.drift>=r.od-0.0005){ removedDrift++; continue; }
+    if(r.cplOD!=null&&r.od!=null&&r.cplOD<r.od-0.0005){ removedDrift++; continue; }
+    var k=[r.maker,r.thread,r.od,r.weight,r.grade].join('|');
+    if(seen[k]){
+      var p=seen[k],diff=false;
+      for(j=0;j<crit.length;j++){ if(String(p[crit[j]])!==String(r[crit[j]])){diff=true;break;} }
+      if(diff){ removedDupe++; continue; }
+    } else { seen[k]=r; }
+    keep.push(r);
+  }
+  window.TR_ROWS=keep;
+  window.TR_VALIDATION={removedDrift:removedDrift,removedDupe:removedDupe,kept:keep.length};
+  function show(){
+    var n=removedDrift+removedDupe;
+    if(!n) return;
+    if(document.getElementById('withheld-note')) return;
+    var d=document.createElement('div');
+    d.id='withheld-note';
+    d.textContent=n+' row'+(n===1?'':'s')+' withheld from this build pending a source check';
+    d.style.cssText='position:fixed;top:34px;left:0;right:0;z-index:2147482999;background:#7a4b00;color:#fff;font:700 11.5px/1.4 system-ui,sans-serif;padding:4px 10px;text-align:center';
+    document.body.appendChild(d);
+    document.body.style.paddingTop='58px';
+  }
+  setInterval(show,300);
+  if(document.body) show();
+})();
+window.TR_VER="2026-12-12j";
