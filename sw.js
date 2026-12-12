@@ -1,6 +1,6 @@
 var PREFIX='threadref-';
-var CACHE='threadref-v7';
-var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js','./data-4.js'];
+var CACHE='threadref-v8';
+var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js','./data-4.js','./data-5.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });
