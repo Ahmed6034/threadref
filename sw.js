@@ -1,5 +1,5 @@
 var PREFIX='threadref-';
-var CACHE='threadref-v5';
+var CACHE='threadref-v6';
 var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
@@ -20,8 +20,10 @@ self.addEventListener('fetch',function(e){
     return;
   }
   /* the catalogue data files are always fetched from the network, so a new catalogue
-     arrives on the next load even when the browser holds an older copy */
-  if(/data-\d+\.js$/.test(e.request.url)){
+     arrives on the next load even when the browser holds an older copy. the pattern
+     must allow the ?v= query the app appends, or the request falls through to the
+     cache-first branch below and the device keeps the old catalogue. */
+  if(/data-\d+\.js(\?.*)?$/.test(e.request.url)){
     e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(res){
       var copy=res.clone();
       caches.open(CACHE).then(function(c){c.put(e.request,copy);});
