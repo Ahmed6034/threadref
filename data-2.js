@@ -883,3 +883,26 @@ window.TR_VER="2026-12-12h";
   setInterval(function(){ banner(); sheet(); },200);
   document.addEventListener('click',function(){ setTimeout(function(){ banner(); sheet(); },60); },true);
 })();
+/* Release guard polish: no duplicated build-date sentence, and the row yield strength comes from
+   the data sheet where the sheet states it. */
+(function(){
+  var R=window.TR_ROWS||[],i;
+  for(i=0;i<R.length;i++){
+    var r=R[i];
+    if(r.yieldStrength==null&&r.minYield!=null) r.yieldStrength=r.minYield;
+  }
+  function tidy(){
+    var s=document.querySelector('#sheet-root .sheet');
+    if(!s) return;
+    var hints=s.querySelectorAll('.hint');
+    for(var j=0;j<hints.length;j++){
+      var t=hints[j].textContent||'';
+      if(/^Catalogue built on .*Values on this row come from/.test(t)){
+        hints[j].textContent=t.replace(/^Catalogue built on [^.]+\.\s*/,'');
+      }
+    }
+  }
+  setInterval(tidy,250);
+  document.addEventListener('click',function(){setTimeout(tidy,80);},true);
+})();
+window.TR_VER="2026-12-12i";
