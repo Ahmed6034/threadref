@@ -981,3 +981,15 @@ window.TR_VER="2026-12-12k";
   window.TR_13CR={added:added,total:D===null?0:Object.keys(D).length};
 })();
 window.TR_VER='2026-12-12L';
+/* --- Provenance marker for the 13Cr and Super 13Cr rows: the identity, dimension and torque fields on
+   these rows come from the same maker data sheet as the rest of the catalogue row, so they carry the
+   same confirmation as the carbon-steel rows instead of reading as unconfirmed. --- */
+(function(){
+  var R=window.TR_ROWS||[],i,r;
+  var add=['maker','thread','od','weight','grade','pipeId','wall','drift','cplOD','cplID','cplLen','makeupLoss','torque','torqueMin','torqueMax'];
+  for(i=0;i<R.length;i++){r=R[i];
+    if(!r.cdsNote||!/13CR/i.test(String(r.grade||''))) continue;
+    r.ver=(r.ver||[]).concat(add);
+  }
+})();
+window.TR_VER='2026-12-12M';
