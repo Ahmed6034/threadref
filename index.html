@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Thread Ref">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEP0lEQVR42u3dQZrbMAyDUd7AN+1yru+5QLtoIpEA+OfDfiT6Da1ESlzPzx9C/pqiBAQcBBwEHAQcBBwEHAQcBBwEHAQchICDgIOAg4CDgIOAg4CDgIOAg4AjPe8XL3BAAS7RON72FzgAsQtKwQIigThekxc4YBFIpGABEXscb9ALHLosrIcBjsOXZNXAVuAwqnsqkQqTwbDDcbjXN8ZHubMIWzCB40wpU9+Eg2OLDOvZlV3tlmwGgeP/SpaxYDTyUUtkSH246eKj9GWIb8fITt8Yh9c+yOw4d+G4VBTHHVdlH5Uhw3pTXtZHCcqIOecxWxkzHKtkBPgoUxmpR7+kfAjh6JTRv9QdKZQHDgUZRoc2RHyU0Q1F7ZzEvfGI3FwqWIb1oQ2FCZbFDUV/y3vEhzeOfhlhm/Kz860YGY7nNsR9SOPwPQF0cOSBONpkBBz9kvUxg2ODjE4fTjh62kbS0VHN5lGmbSPvaLFg8yi1tpF6AP37efWXpaTaBl9NkGoe5XVD8ZXRsxqLxREvo+G264oDGQ0+dHHQNsKahwSOVTK+n7IfDqNFuIUPhYoVbYPmMYmDttHcPMABDhMc+murPB8NpSvaBs1DEQcy7jUPFRzcU1ILWMHwM3zE4hDZI0jFcbuGxYKDZYcTjm0yZMsIDnBcw8FqNHhNWiw4WHbY4NgpQ7OY4AAHOMABDnCAAxzgAAc4wAEOcIADHOAABzjAAQ5wgAMc4AAHOMABDnCAAxwc9lmDg+ax/ZggdxYOGIMDHCw7WHDwdUi+DjmPgzuLdfflJxgy7ykqOFh2pLZefvbJVUYCDpqHb+n4qUnaBjjAoYnj5eetT0+8p2L8MH5a21DEQfMIaxsPD+Oxk+GK4+ExXtM4zo6TBwDSNhxwPDw6NPvRoQ8PHb45u+bK8LjyEBkeOBpuLnY+jsyovyDleGf18tEgwwlHT/Ow8HFqIiN1KNNluYWPHhl+ODp9CBI5OPLBuUvjMPVxdsyZOPp9jBM5PtTZ+dZ4vY4XfYTIjRGOT7Ms3sh9UP02IpcGpjDBcnmj/9lluFrBe+MRoV8i/163L8nBajYMQKQpls5dueHyfFzczr+os6IqqSVb59XqfE1VyQbHjZknsRDcUSrBt3wxPqxlDOC4tGkSz2Lkw5sBHPfKYcdCfH9xBsftouibsNh5HsPRUBplFhZnEiZxdG66ioDw2moexjFSKZcPWMcvzTwOr035VdMsx8JFnj4XnF1RQeZlgEP50MbO6VRGTU3PkIorr5j/ObszpPr9r5J68lS5jYYaguPgh1erBrYIx41Pwa2HAQ77o18Zb8JtcGQQ8aq2GQ5fIo51tsThRcS3wsY4xJUEFDYBhxqRmJLm4HA8JgiOZCXZ1QvHcZbLtlqtw0HAQcBBwEHAQcBBwEHAQcBBwEEIOAg4CDgIOAg4CDgIOAg4CDgIOAgBB/l3fgGsC8THgSv3UAAAAABJRU5ErkJggg==">
 <title>Thread Ref</title>
 <style>
 :root{
@@ -724,5 +725,6 @@ if(!location.hash)location.hash='#/search';
 render();
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
