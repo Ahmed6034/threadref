@@ -1,4 +1,4 @@
-window.TR_VER="2026-12-12b";
+window.TR_VER="2026-12-12c";
 window.TR_ROWS=(window.TR_ROWS||[]).concat([
 {maker:"API",thread:"API 8-Round STC",od:4.5,weight:9.5,grade:"H40",pipeId:4.09,wall:0.205,drift:3.965,torque:770,source:"API RP 5C1 Table 1 (8-Round casing), ST&C column; pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
 {maker:"API",thread:"API 8-Round STC",od:4.5,weight:9.5,grade:"J55",pipeId:4.09,wall:0.205,drift:3.965,torque:1010,source:"API RP 5C1 Table 1 (8-Round casing), ST&C column; pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
