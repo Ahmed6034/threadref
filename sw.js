@@ -1,6 +1,6 @@
 var PREFIX='threadref-';
-var CACHE='threadref-v2';
-var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+var CACHE='threadref-v3';
+var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });
@@ -17,6 +17,15 @@ self.addEventListener('fetch',function(e){
       caches.open(CACHE).then(function(c){c.put('./index.html',copy);});
       return res;
     }).catch(function(){return caches.open(CACHE).then(function(c){return c.match('./index.html');}).then(function(r){return r||Response.error();});}));
+    return;
+  }
+  /* the catalogue data files are network-first so a new catalogue arrives without a worker update */
+  if(/data-\d+\.js$/.test(e.request.url)){
+    e.respondWith(fetch(e.request).then(function(res){
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put(e.request,copy);});
+      return res;
+    }).catch(function(){return caches.open(CACHE).then(function(c){return c.match(e.request);});}));
     return;
   }
   e.respondWith(caches.open(CACHE).then(function(c){
