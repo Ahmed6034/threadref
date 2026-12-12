@@ -1202,3 +1202,24 @@ window.TR_VER='2026-12-12T';
   window.TR_WEDGE2={added:added};
 })();
 window.TR_VER='2026-12-12U';
+/* --- Freshness guard. The app asks for its data files with a fixed version tag in the URL, and the
+   service worker's network-first rule only matches a URL that ends in .js, so the tagged request is
+   served from its cache and a returning visitor can keep an old catalogue for as long as that cache
+   lives. This compares the served file's Last-Modified with the one this device saw last time and, when
+   it has moved, drops the caches and reloads once so the next load comes from the network. --- */
+(function(){
+  if(!('caches' in window)||!window.fetch) return;
+  var KEY='tr-data-lm', lm=null;
+  try{ fetch('data-2.js?v=2026-12-12c',{method:'HEAD',cache:'no-store'}).then(function(r){
+    lm=r.headers.get('Last-Modified');
+    if(!lm) return;
+    var prev=null; try{ prev=localStorage.getItem(KEY); }catch(e){}
+    try{ localStorage.setItem(KEY,lm); }catch(e){}
+    if(prev && prev!==lm){
+      caches.keys().then(function(ks){
+        return Promise.all(ks.filter(function(k){return k.indexOf('threadref-')===0;}).map(function(k){return caches.delete(k);}));
+      }).then(function(){ location.reload(); });
+    }
+  }).catch(function(){}); }catch(e){}
+})();
+window.TR_VER='2026-12-12V';
