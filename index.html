@@ -40,6 +40,13 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;
 .grid{display:grid;gap:10px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 4px;letter-spacing:.02em}
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(16,24,40,.16);max-height:250px;overflow:auto;-webkit-overflow-scrolling:touch}
+.combo-list[hidden]{display:none}
+.combo-list .opt{padding:11px 12px;font-size:15px;line-height:1.25;cursor:pointer;border-bottom:1px solid var(--line);-webkit-tap-highlight-color:rgba(15,118,110,.12);touch-action:manipulation}
+.combo-list .opt:last-child{border-bottom:0}
+.combo-list .opt.on{background:var(--soft);color:var(--accent-2);font-weight:600}
+.combo-list .none{padding:11px 12px;font-size:13px;color:var(--muted)}
 select,input[type=text],input[type=number],textarea{
   width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
 textarea{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
@@ -433,10 +440,32 @@ function filtered(){
 }
 function comboHTML(key,label,ph){
   var cur=(state.filters||{})[key]||'';
-  var opts=distinct(key);
-  var h='<div><label class="fl">'+esc(label)+'</label><input type="text" id="f-'+key+'" list="dl-'+key+'" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur)+'"><datalist id="dl-'+key+'">';
-  opts.forEach(function(v){h+='<option value="'+esc(v)+'"></option>';});
-  return h+'</datalist></div>';
+  return '<div class="combo" data-combo="'+key+'"><label class="fl">'+esc(label)+'</label>'+
+    '<input type="text" id="f-'+key+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(ph)+'" value="'+esc(cur)+'">'+
+    '<div class="combo-list" id="cl-'+key+'" role="listbox" aria-label="'+esc(label)+'" hidden></div></div>';
+}
+/* A tap on the field opens our own list. A native datalist does not open on iOS Safari,
+   which left the company names unreachable on the phone. */
+function comboOptions(key){
+  var q=String(((state.filters||{})[key])||'').toLowerCase();
+  var out=distinct(key);
+  if(q){var f=out.filter(function(v){return String(v).toLowerCase().indexOf(q)>=0;});if(f.length)out=f;}
+  return out.slice(0,80);
+}
+function renderCombo(key){
+  var box=$('#cl-'+key);if(!box)return;
+  var cur=(state.filters||{})[key]||'';
+  var opts=comboOptions(key);
+  box.innerHTML=opts.length?opts.map(function(v){
+    return '<div class="opt'+(String(v)===String(cur)?' on':'')+'" role="option" data-opt="'+esc(v)+'" data-key="'+key+'">'+esc(v)+'</div>';
+  }).join(''):'<div class="none">No match</div>';
+  box.hidden=false;
+}
+function closeCombos(except){
+  ['maker','thread'].forEach(function(k){
+    if(k===except)return;
+    var b=$('#cl-'+k);if(b)b.hidden=true;
+  });
 }
 function selOpts(k,label){
   var cur=(state.filters||{})[k]==null?'':String(state.filters[k]);
@@ -665,6 +694,26 @@ function applyImport(){
   toast('Imported '+out.length+' row'+(out.length===1?'':'s')+(skipped.length?', skipped '+skipped.length+' ('+skipped[0]+')':''));
   location.hash='#/search';render();
 }
+document.addEventListener('focusin',function(ev){
+  var el=ev.target;
+  if(!el||!el.id)return;
+  if(el.id==='f-maker'||el.id==='f-thread'){var k=el.id.slice(2);closeCombos(k);renderCombo(k);}
+});
+document.addEventListener('pointerdown',function(ev){
+  var t=ev.target;
+  var opt=t&&t.closest?t.closest('[data-opt]'):null;
+  if(opt){
+    ev.preventDefault();
+    var k=opt.getAttribute('data-key'),v=opt.getAttribute('data-opt');
+    state.filters[k]=v;
+    if(k==='maker'){state.filters.od='';state.filters.weight='';state.filters.grade='';}
+    closeCombos();save();render();return;
+  }
+  if(!(t&&t.closest&&t.closest('[data-combo]')))closeCombos();
+},true);
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape')closeCombos();
+});
 document.addEventListener('input',function(ev){
   var el=ev.target;if(!el)return;
   if(el.id==='f-maker'||el.id==='f-thread'){
@@ -672,9 +721,8 @@ document.addEventListener('input',function(ev){
     state.filters[key]=el.value;
     if(key==='maker'){
       state.filters.od='';state.filters.weight='';state.filters.grade='';
-      var dl=$('#dl-thread');
-      if(dl){dl.innerHTML=distinct('thread').map(function(v){return '<option value="'+esc(v)+'"></option>';}).join('');}
     }
+    renderCombo(key);
     var host=$('#rows-host');
     if(host){host.innerHTML=tableHTML(filtered());var c=$('#count-line');if(c)c.textContent=filtered().length+' of '+state.rows.length+' connections';}
     return;
@@ -727,4 +775,4 @@ render();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
-</html>
+  </html>
