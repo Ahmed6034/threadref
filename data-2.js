@@ -629,3 +629,110 @@ window.TR_VER='2026-12-12e';
     r.notes='Every value on this row is from the maker connection data sheet for this size and grade. Drift is the API drift the sheet states.';
   }
 })();
+/* --- Connection Data Sheet block: the fields the makers' own data sheet prints, shown inside the
+   detail sheet from the same row data. Rows with no sheet data say so plainly instead of showing
+   a blank that could read as "this pipe has no value". --- */
+(function(){
+  var F=[
+    ['minWallPct','Minimum wall thickness','%'],
+    ['plainEndWeight','Plain end weight','lb/ft'],
+    ['gradeType','Grade type',''],
+    ['minYield','Minimum yield strength','ksi'],
+    ['maxYield','Maximum yield strength','ksi'],
+    ['minUTS','Minimum ultimate tensile strength','ksi'],
+    ['pipeBodyYield','Pipe body yield strength','klb'],
+    ['internalYield','Internal yield pressure','psi'],
+    ['collapse','Collapse pressure','psi'],
+    ['connType','Connection type',''],
+    ['tensionEff','Tension efficiency','% pipe body'],
+    ['compressionEff','Compression efficiency','% pipe body'],
+    ['intPressureEff','Internal pressure efficiency','% pipe body'],
+    ['extPressureEff','External pressure efficiency','% pipe body'],
+    ['shoulderMin','Shouldering torque min','ft-lb'],
+    ['shoulderMax','Shouldering torque max','ft-lb'],
+    ['deltaTurnMin','Delta turn min','turns'],
+    ['deltaTurnMax','Delta turn max','turns'],
+    ['tensionStrength','Tension strength, with sealability','klb'],
+    ['compressionStrength','Compression strength, with sealability','klb'],
+    ['intPressureRes','Internal pressure resistance','psi'],
+    ['extPressureRes','External pressure resistance','psi'],
+    ['maxBendStructural','Maximum bending, structural','deg/100 ft'],
+    ['maxBendSeal','Maximum bending, with sealability','deg/100 ft'],
+    ['couplingFaceLoad','Maximum load on coupling face','klb']
+  ];
+  var NUMF={'minWallPct':1,'deltaTurnMin':3,'deltaTurnMax':3,'plainEndWeight':2};
+  function fmt(v,k){
+    if(v===null||v===undefined||v==='') return '';
+    if(typeof v==='number'){
+      var d=(k in NUMF)?NUMF[k]:(Math.abs(v)<10?2:0);
+      return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+    }
+    return String(v);
+  }
+  function odNum(s){
+    var m=String(s).match(/^(\d+)(?:-(\d+)\/(\d+))?/);
+    if(!m) return null;
+    var v=parseFloat(m[1]);
+    if(m[2]) v+=parseFloat(m[2])/parseFloat(m[3]);
+    return Math.round(v*1000)/1000;
+  }
+  function findRow(sheet){
+    var head=sheet.querySelector('.sheet-head b');
+    var hint=sheet.querySelector('.hint');
+    if(!head||!hint) return null;
+    var parts=String(hint.textContent||'').split('\u00b7').map(function(s){return s.trim();});
+    if(parts.length<3) return null;
+    var od=odNum(parts[0]);
+    var wt=parseFloat(parts[1]);
+    var grade=parts[2];
+    var maker=parts[3]||'';
+    var R=window.TR_ROWS||[];
+    for(var i=0;i<R.length;i++){
+      var r=R[i];
+      if(r.thread!==String(head.textContent).trim()) continue;
+      if(Math.abs((+r.od)-od)>0.001) continue;
+      if(Math.abs((+r.weight)-wt)>0.02) continue;
+      if(String(r.grade)!==grade) continue;
+      if(maker && String(r.maker||'')!==maker) continue;
+      return r;
+    }
+    return null;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function enhance(){
+    var sheet=document.querySelector('#sheet-root .sheet');
+    if(!sheet||sheet.getAttribute('data-cds')==='1') return;
+    if(!sheet.querySelector('.sheet-head b')||!sheet.querySelector('.hint')) return;
+    var r=findRow(sheet);
+    if(!r) return;
+    sheet.setAttribute('data-cds','1');
+    var rows='',any=false;
+    for(var i=0;i<F.length;i++){
+      var k=F[i][0],v=r[k];
+      if(v===null||v===undefined||v==='') continue;
+      any=true;
+      var unit=F[i][2]?' ('+F[i][2]+')':'';
+      rows+='<div class="kv"><span>'+esc(F[i][1])+esc(unit)+'</span><b>'+esc(fmt(v,k))+'</b></div>';
+    }
+    var html='<div class="sec-t">Connection data sheet</div>';
+    if(any){
+      html+=rows;
+      if(r.cdsNote) html+='<div class="hint" style="margin-top:6px">'+esc(r.cdsNote)+'</div>';
+    }else{
+      html+='<div class="hint">This connection has a maker data sheet with yield, collapse, efficiency, bending and coupling-face values. Those values are not in the app yet for this size and grade, so they are not shown rather than estimated.</div>';
+    }
+    var secs=sheet.querySelectorAll('.sec-t');
+    var src=null;
+    for(var j=0;j<secs.length;j++){ if(/^Source$/i.test((secs[j].textContent||'').trim())){src=secs[j];break;} }
+    var wrap=document.createElement('div');
+    wrap.innerHTML=html;
+    var anchor=src||sheet.querySelector('.row');
+    while(wrap.firstChild){ sheet.insertBefore(wrap.firstChild, anchor); }
+  }
+  function boot(){
+    var root=document.getElementById('sheet-root');
+    if(!root){ setTimeout(boot,200); return; }
+    new MutationObserver(function(){ setTimeout(enhance,0); }).observe(root,{childList:true,subtree:true});
+  }
+  boot();
+})();
