@@ -112,6 +112,7 @@ sup.q{color:var(--warn);font-weight:700;margin-left:1px}
 (function(){
 "use strict";
 var STORE='threadref.v1';
+window.TR_EXACT_OD=true;
 var API5C1='https://www.saigaogroup.com/uploads/file/api-05c1-standard.pdf';
 var TENARIS='https://www.tenaris.com/media/0tphr3ga/tenarishydril-premium-connections-catalog.pdf';
 var PRECISION='https://precision-llc.com/wp-content/uploads/2019/09/OG-3500-9.2ppf-P110-Data-Sheet-R2.pdf';
@@ -218,8 +219,13 @@ function fmtOD(v){
   var FR=[[0,''],[0.125,'1/8'],[0.25,'1/4'],[0.375,'3/8'],[0.5,'1/2'],[0.625,'5/8'],[0.75,'3/4'],[0.875,'7/8']];
   var best=FR[0],bd=9;
   FR.forEach(function(f){var d=Math.abs(frac-f[0]);if(d<bd){bd=d;best=f;}});
+  if(bd>0.000000001)return String(n);
   if(!best[1]) return String(whole);
   return whole+'-'+best[1];
+}
+function filterOD(v){
+  var a=fmtOD(v),b=String(v);
+  return a===b?a:(a+' ('+b+')');
 }
 function has(r,k){return r[k]!==undefined&&r[k]!==null&&r[k]!=='';}
 function isVer(r,k){return !!(r.ver&&r.ver.indexOf(k)>=0);}
@@ -360,7 +366,7 @@ function selOpts(k,label){
     if(has(r,k))cnt[r[k]]=(cnt[r[k]]||0)+1;
   });
   distinct(k).forEach(function(v){
-    var shown=k==='od'?fmtOD(v):((fieldByKey(k)&&fieldByKey(k).type==='num')?nf(v):v);
+    var shown=k==='od'?filterOD(v):((fieldByKey(k)&&fieldByKey(k).type==='num')?nf(v):v);
     if(cnt[v])shown+=' \u00b7 '+cnt[v];
     h+='<option value="'+esc(v)+'"'+(String(v)===cur?' selected':'')+'>'+esc(shown)+'</option>';
   });
@@ -444,7 +450,7 @@ function openDetail(id){
   ui.openId=id;
   var gap=!r.ver||!r.ver.length;
   var mode=unitsMode();
-  var h='<div class="sheet-backdrop" data-action="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true">'+
+  var h='<div class="sheet-backdrop" data-action="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" data-pipe-od="'+esc(r.od)+'">'+
     '<div class="sheet-head"><b>'+esc(r.thread||'Connection')+'</b>'+
     (gap?'<span class="badge gap">needs manufacturer sheet</span>':'')+
     '<button class="x" data-action="close-sheet" aria-label="Close">\u00d7</button></div>'+
