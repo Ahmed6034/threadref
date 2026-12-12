@@ -602,3 +602,6 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
     r.notes='Drift '+r.driftApi+' in is the API 5CT drift for this pipe body. The connection special drift published by the maker is '+r.driftSpecial+' in'+(marker?' ('+marker+')':'')+'; that is the drift the maker running procedure assumes.';
   }
 })();
+
+/* catalogue version: bumped whenever this file changes, so a device holding an older copy rebuilds its rows. */
+window.TR_VER='2026-12-12e';
