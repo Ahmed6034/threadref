@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Thread Ref">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Thread Ref</title>
+<style>
+:root{
+  --bg:#eef3f1;--panel:#fff;--ink:#10201d;--muted:#6b8079;--line:#e4ece9;
+  --accent:#0f766e;--accent-2:#115e59;--soft:#e7f4f1;--warn:#b54708;--warn-soft:#fef3e6;
+  --danger:#b42318;--danger-soft:#fdecea;--radius:16px;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:20;background:rgba(238,243,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.spacer{flex:1}
+.pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pill.warn{background:var(--warn-soft);border-color:#f2d4b3;color:var(--warn);font-weight:600}
+main{padding:14px 16px 24px;max-width:1100px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:11px;padding:4px 0}
+nav a.on{color:var(--accent);font-weight:600}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 4px;letter-spacing:.02em}
+select,input[type=text],input[type=number],textarea{
+  width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.btn{border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:var(--soft);border-color:transparent;color:var(--accent-2)}
+.btn.danger{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:#fbfdfc;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+.tw{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--accent-2);text-transform:uppercase}
+.badge.gap{background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.badge.q2{background:#fff7ed;color:var(--warn);font-weight:600;margin-left:6px}
+sup.q{color:var(--warn);font-weight:700;margin-left:1px}
+.miss{color:#b9c4c0}
+.src{font-size:12px;color:var(--muted)}
+.empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:13.5px}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(16,32,29,.42);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;
+  box-shadow:0 -8px 30px rgba(16,24,40,.18);padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sheet-head b{font-size:16px}
+.sheet-head .x{margin-left:auto;border:0;background:#f1f5f4;border-radius:10px;width:32px;height:32px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kv b.miss{color:#b9c4c0;font-weight:500}
+.sec-t{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--soft);border-color:#bfe0d9;color:var(--accent-2);font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:60;background:#10201d;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.ok{color:#027a48;font-weight:600}
+.bad{color:var(--danger);font-weight:600}
+.maptbl select{min-width:130px}
+@media(max-width:520px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="brand">Thread Ref<small>oilfield connection reference</small></div>
+    <div class="spacer"></div>
+    <div class="pill" id="dataset-pill">no data</div>
+  </div>
+</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="sheet-root"></div>
+<script>
+(function(){
+"use strict";
+var STORE='threadref.v1';
+var API5C1='https://www.saigaogroup.com/uploads/file/api-05c1-standard.pdf';
+var TENARIS='https://www.tenaris.com/media/0tphr3ga/tenarishydril-premium-connections-catalog.pdf';
+var PRECISION='https://precision-llc.com/wp-content/uploads/2019/09/OG-3500-9.2ppf-P110-Data-Sheet-R2.pdf';
+var WEDGE511='https://gulfenggy.com/wp-content/uploads/2025/05/511-3500.pdf';
+var DIMS='https://www.octalsteel.com/pdf/steel-casing-pipe-dimensions-weight-chart.pdf';
+var TENARIS_BLUE='https://www.tenaris.com/umbraco/surface/downloads/pdf?url=%2Fmedia%2Feqljxkqm%2Fbluebrochure.pdf';
+var JFE_LION='https://www.jfe-steel.co.jp/en/products/pipes/catalog/e1e-017.pdf';
+var VAMBOOK='https://www.vamservices.com/assets/downloads/VAM%C2%AE%20Book.pdf';
+var VAMTQ='https://bo.tubular.nipponsteel.com/sites/default/files/media/document/2021-04/VAM_TOP_Torque_Table.pdf';
+var JFEBEAR='https://jfetc.com/brochures/jfebear-brochure.pdf';
+var TJTORQUE='https://img1.wsimg.com/blobby/go/5244be9e-620c-4300-83f0-7ef4ff9d00d7/TOOL%20JOINT%20MAKEUP%20TORQUE.pdf';
+
+var FIELDS=[
+  {k:'maker',     label:'Manufacturer',           unit:'',      type:'text', req:true, filter:true, table:true, aliases:['manufacturer','maker','company','brand','family','product line']},
+  {k:'thread',    label:'Thread type',            unit:'',      type:'text', req:true, filter:true, table:true, aliases:['thread','thread type','type','connection','connection type']},
+  {k:'od',        label:'Pipe OD',                unit:'in',    type:'num',  req:true, filter:true, table:true, aliases:['od','o.d.','pipe od','outside diameter','size']},
+  {k:'weight',    label:'Weight',                 unit:'lb/ft', type:'num',  req:true, filter:true, table:true, aliases:['weight','wt','lb/ft','nominal weight']},
+  {k:'grade',     label:'Grade',                  unit:'',      type:'text', req:true, filter:true, table:true, aliases:['grade','steel grade','material']},
+  {k:'material', label:'Material family',        unit:'',      type:'text', filter:true, aliases:['material','material family','steel family','alloy family']},
+  {k:'yieldStrength',label:'Yield strength',      unit:'ksi',   type:'num',  filter:true, aliases:['yield strength','yield','ys','yield strength ksi']},
+  {k:'pipeSpec', label:'Pipe specification',     unit:'',      type:'text', filter:true, aliases:['pipe specification','pipe spec','specification','api spec']},
+  {k:'driftType',label:'Drift type',             unit:'',      type:'text', filter:true, aliases:['drift type','drift option','drift kind']},
+  {k:'clearance',label:'Coupling clearance',     unit:'',      type:'text', filter:true, aliases:['clearance','special clearance','coupling clearance']},
+  {k:'pipeId',    label:'Pipe ID',                unit:'in',    type:'num',  aliases:['id','i.d.','pipe id','inside diameter','nominal id']},
+  {k:'wall',      label:'Wall thickness',         unit:'in',    type:'num',  aliases:['wall','wall thickness','wt in']},
+  {k:'drift',     label:'Drift',                  unit:'in',    type:'num',  table:true, aliases:['drift','drift id','drift diameter','standard drift']},
+  {k:'cplOD',     label:'Coupling OD',            unit:'in',    type:'num',  table:true, aliases:['coupling od','cpl od','connection od','coupling outside diameter']},
+  {k:'cplID',     label:'Coupling ID',            unit:'in',    type:'num',  table:true, aliases:['coupling id','cpl id','connection id','coupling inside diameter']},
+  {k:'cplLen',    label:'Coupling length',        unit:'in',    type:'num',  aliases:['coupling length','cpl length','connection length']},
+  {k:'makeupLoss',label:'Make-up loss',           unit:'in',    type:'num',  table:true, aliases:['make-up loss','makeup loss','make up loss']},
+  {k:'torque',    label:'Make-up torque',         unit:'ft-lb', type:'num',  table:true, aliases:['torque','make-up torque','makeup torque','optimum torque','opt torque']},
+  {k:'torqueMin', label:'Minimum make-up torque', unit:'ft-lb', type:'num',  aliases:['minimum torque','min torque','min make-up torque']},
+  {k:'torqueMax', label:'Maximum make-up torque', unit:'ft-lb', type:'num',  aliases:['maximum torque','max torque','max make-up torque']},
+  {k:'tpi',       label:'Threads per inch',       unit:'tpi',   type:'num',  aliases:['tpi','threads per inch','pitch']},
+  {k:'taper',     label:'Taper',                  unit:'in/in', type:'num',  aliases:['taper']},
+  {k:'threadHeight',label:'Thread height',        unit:'in',    type:'num',  aliases:['thread height','thread depth']},
+  {k:'standoff',  label:'Standoff',               unit:'in',    type:'num',  aliases:['standoff','stand off']},
+  {k:'jointStrength',label:'Joint yield strength',unit:'lbf',   type:'num',  aliases:['joint strength','joint yield','tensile strength']},
+  {k:'source',    label:'Source',                 unit:'',      type:'text', aliases:['source','reference','document','spec']},
+  {k:'sourceUrl', label:'Source link',            unit:'',      type:'text', aliases:['source url','url','link','document link']},
+  {k:'notes',     label:'Notes',                  unit:'',      type:'text', aliases:['notes','note','remark','remarks']}
+];
+function fieldByKey(k){for(var i=0;i<FIELDS.length;i++){if(FIELDS[i].k===k)return FIELDS[i];}return null;}
+
+/* Each row carries its own provenance. `ver` lists the fields the cited source actually states.
+   A value present but not listed in `ver` is shown with a question mark; an empty field shows "not published". */
+var DATA=[
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:9.5,grade:"J55",pipeId:4.09,wall:0.205,drift:3.965,torque:1010,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:10.5,grade:"J55",pipeId:4.052,wall:0.224,drift:3.927,torque:1320,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:11.6,grade:"J55",pipeId:4.0,wall:0.25,drift:3.875,torque:1540,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:11.6,grade:"J55",pipeId:4.0,wall:0.25,drift:3.875,torque:1620,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:9.5,grade:"K55",pipeId:4.09,wall:0.205,drift:3.965,torque:1120,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:10.5,grade:"K55",pipeId:4.052,wall:0.224,drift:3.927,torque:1460,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:4.5,weight:11.6,grade:"K55",pipeId:4.0,wall:0.25,drift:3.875,torque:1700,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:11.6,grade:"K55",pipeId:4.0,wall:0.25,drift:3.875,torque:1800,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:11.6,grade:"L80",pipeId:4.0,wall:0.25,drift:3.875,torque:2230,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:13.5,grade:"L80",pipeId:3.92,wall:0.29,drift:3.795,torque:2710,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:11.6,grade:"N80",pipeId:4.0,wall:0.25,drift:3.875,torque:2280,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:13.5,grade:"N80",pipeId:3.92,wall:0.29,drift:3.795,torque:2760,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:11.6,grade:"P110",pipeId:4.0,wall:0.25,drift:3.875,torque:3020,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:13.5,grade:"P110",pipeId:3.92,wall:0.29,drift:3.795,torque:3660,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:4.5,weight:15.1,grade:"P110",pipeId:3.826,wall:0.337,drift:3.701,torque:4400,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:11.5,grade:"J55",pipeId:4.56,wall:0.22,drift:4.435,torque:1330,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:13.0,grade:"J55",pipeId:4.494,wall:0.253,drift:4.369,torque:1690,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:13.0,grade:"J55",pipeId:4.494,wall:0.253,drift:4.369,torque:1820,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:15.0,grade:"J55",pipeId:4.408,wall:0.296,drift:4.283,torque:2070,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:15.0,grade:"J55",pipeId:4.408,wall:0.296,drift:4.283,torque:2230,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:11.5,grade:"K55",pipeId:4.56,wall:0.22,drift:4.435,torque:1470,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:13.0,grade:"K55",pipeId:4.494,wall:0.253,drift:4.369,torque:1860,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:13.0,grade:"K55",pipeId:4.494,wall:0.253,drift:4.369,torque:2010,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.0,weight:15.0,grade:"K55",pipeId:4.408,wall:0.296,drift:4.283,torque:2280,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:15.0,grade:"K55",pipeId:4.408,wall:0.296,drift:4.283,torque:2460,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:15.0,grade:"L80",pipeId:4.408,wall:0.296,drift:4.283,torque:3080,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:18.0,grade:"L80",pipeId:4.276,wall:0.362,drift:4.151,torque:3930,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:21.4,grade:"L80",pipeId:4.126,wall:0.437,drift:4.001,torque:4860,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:23.2,grade:"L80",pipeId:4.044,wall:0.478,drift:3.919,torque:5350,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:24.1,grade:"L80",pipeId:4.0,wall:0.5,drift:3.875,torque:5610,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:15.0,grade:"N80",pipeId:4.408,wall:0.296,drift:4.283,torque:3140,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:18.0,grade:"N80",pipeId:4.276,wall:0.362,drift:4.151,torque:4000,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:21.4,grade:"N80",pipeId:4.126,wall:0.437,drift:4.001,torque:4950,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:23.2,grade:"N80",pipeId:4.044,wall:0.478,drift:3.919,torque:5450,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:24.1,grade:"N80",pipeId:4.0,wall:0.5,drift:3.875,torque:5720,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:15.0,grade:"P110",pipeId:4.408,wall:0.296,drift:4.283,torque:4170,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:18.0,grade:"P110",pipeId:4.276,wall:0.362,drift:4.151,torque:5310,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:21.4,grade:"P110",pipeId:4.126,wall:0.437,drift:4.001,torque:6580,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:23.2,grade:"P110",pipeId:4.044,wall:0.478,drift:3.919,torque:7250,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.0,weight:24.1,grade:"P110",pipeId:4.0,wall:0.5,drift:3.875,torque:7600,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:14.0,grade:"J55",pipeId:5.015,wall:0.244,drift:4.887,torque:1720,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:15.5,grade:"J55",pipeId:4.95,wall:0.275,drift:4.825,torque:2020,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:15.5,grade:"J55",pipeId:4.95,wall:0.275,drift:4.825,torque:2170,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:17.0,grade:"J55",pipeId:4.892,wall:0.304,drift:4.767,torque:2290,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:17.0,grade:"J55",pipeId:4.892,wall:0.304,drift:4.767,torque:2470,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:14.0,grade:"K55",pipeId:5.015,wall:0.244,drift:4.887,torque:1890,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:15.5,grade:"K55",pipeId:4.95,wall:0.275,drift:4.825,torque:2220,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:15.5,grade:"K55",pipeId:4.95,wall:0.275,drift:4.825,torque:2390,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:5.5,weight:17.0,grade:"K55",pipeId:4.892,wall:0.304,drift:4.767,torque:2520,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:17.0,grade:"K55",pipeId:4.892,wall:0.304,drift:4.767,torque:2720,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:17.0,grade:"L80",pipeId:4.892,wall:0.304,drift:4.767,torque:3410,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:20.0,grade:"L80",pipeId:4.778,wall:0.361,drift:4.653,torque:4200,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:23.0,grade:"L80",pipeId:4.67,wall:0.415,drift:4.545,torque:4930,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:17.0,grade:"N80",pipeId:4.892,wall:0.304,drift:4.767,torque:3480,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:20.0,grade:"N80",pipeId:4.778,wall:0.361,drift:4.653,torque:4280,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:23.0,grade:"N80",pipeId:4.67,wall:0.415,drift:4.545,torque:5020,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:17.0,grade:"P110",pipeId:4.892,wall:0.304,drift:4.767,torque:4620,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:20.0,grade:"P110",pipeId:4.778,wall:0.361,drift:4.653,torque:5690,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:5.5,weight:23.0,grade:"P110",pipeId:4.67,wall:0.415,drift:4.545,torque:6680,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:6.625,weight:20.0,grade:"J55",pipeId:6.049,wall:0.288,drift:5.924,torque:2450,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:20.0,grade:"J55",pipeId:6.049,wall:0.288,drift:5.924,torque:2660,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:6.625,weight:24.0,grade:"J55",pipeId:5.921,wall:0.352,drift:5.796,torque:3140,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:24.0,grade:"J55",pipeId:5.921,wall:0.352,drift:5.796,torque:3400,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:6.625,weight:20.0,grade:"K55",pipeId:6.049,wall:0.288,drift:5.924,torque:2670,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:20.0,grade:"K55",pipeId:6.049,wall:0.288,drift:5.924,torque:2900,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:6.625,weight:24.0,grade:"K55",pipeId:5.921,wall:0.352,drift:5.796,torque:3420,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:24.0,grade:"K55",pipeId:5.921,wall:0.352,drift:5.796,torque:3720,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:24.0,grade:"L80",pipeId:5.921,wall:0.352,drift:5.796,torque:4730,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:28.0,grade:"L80",pipeId:5.791,wall:0.417,drift:5.666,torque:5760,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:32.0,grade:"L80",pipeId:5.675,wall:0.475,drift:5.55,torque:6660,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:24.0,grade:"N80",pipeId:5.921,wall:0.352,drift:5.796,torque:4810,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:28.0,grade:"N80",pipeId:5.791,wall:0.417,drift:5.666,torque:5860,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:32.0,grade:"N80",pipeId:5.675,wall:0.475,drift:5.55,torque:6780,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:24.0,grade:"P110",pipeId:5.921,wall:0.352,drift:5.796,torque:6410,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:28.0,grade:"P110",pipeId:5.791,wall:0.417,drift:5.666,torque:7810,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:6.625,weight:32.0,grade:"P110",pipeId:5.675,wall:0.475,drift:5.55,torque:9040,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:20.0,grade:"J55",pipeId:6.456,wall:0.272,drift:6.331,torque:2340,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:23.0,grade:"J55",pipeId:6.366,wall:0.317,drift:6.241,torque:2840,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:23.0,grade:"J55",pipeId:6.366,wall:0.317,drift:6.241,torque:3130,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:26.0,grade:"J55",pipeId:6.276,wall:0.362,drift:6.151,torque:3340,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:26.0,grade:"J55",pipeId:6.276,wall:0.362,drift:6.151,torque:3670,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:20.0,grade:"K55",pipeId:6.456,wall:0.272,drift:6.331,torque:2540,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:23.0,grade:"K55",pipeId:6.366,wall:0.317,drift:6.241,torque:3090,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:23.0,grade:"K55",pipeId:6.366,wall:0.317,drift:6.241,torque:3410,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.0,weight:26.0,grade:"K55",pipeId:6.276,wall:0.362,drift:6.151,torque:3640,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:26.0,grade:"K55",pipeId:6.276,wall:0.362,drift:6.151,torque:4010,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:23.0,grade:"L80",pipeId:6.366,wall:0.317,drift:6.241,torque:4350,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:26.0,grade:"L80",pipeId:6.276,wall:0.362,drift:6.151,torque:5110,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:29.0,grade:"L80",pipeId:6.184,wall:0.408,drift:6.059,torque:5870,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:32.0,grade:"L80",pipeId:6.094,wall:0.453,drift:5.969,torque:6610,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:35.0,grade:"L80",pipeId:6.004,wall:0.498,drift:5.879,torque:7340,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:38.0,grade:"L80",pipeId:5.92,wall:0.54,drift:5.795,torque:8010,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:23.0,grade:"N80",pipeId:6.366,wall:0.317,drift:6.241,torque:4420,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:26.0,grade:"N80",pipeId:6.276,wall:0.362,drift:6.151,torque:5190,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:29.0,grade:"N80",pipeId:6.184,wall:0.408,drift:6.059,torque:5970,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:32.0,grade:"N80",pipeId:6.094,wall:0.453,drift:5.969,torque:6720,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:35.0,grade:"N80",pipeId:6.004,wall:0.498,drift:5.879,torque:7460,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:38.0,grade:"N80",pipeId:5.92,wall:0.54,drift:5.795,torque:8140,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:26.0,grade:"P110",pipeId:6.276,wall:0.362,drift:6.151,torque:6930,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:29.0,grade:"P110",pipeId:6.184,wall:0.408,drift:6.059,torque:7970,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:32.0,grade:"P110",pipeId:6.094,wall:0.453,drift:5.969,torque:8970,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:35.0,grade:"P110",pipeId:6.004,wall:0.498,drift:5.879,torque:9960,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.0,weight:38.0,grade:"P110",pipeId:5.92,wall:0.54,drift:5.795,torque:10870,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.625,weight:26.4,grade:"J55",pipeId:6.969,wall:0.328,drift:6.844,torque:3150,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:26.4,grade:"J55",pipeId:6.969,wall:0.328,drift:6.844,torque:3460,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:7.625,weight:26.4,grade:"K55",pipeId:6.969,wall:0.328,drift:6.844,torque:3420,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:26.4,grade:"K55",pipeId:6.969,wall:0.328,drift:6.844,torque:3770,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:26.4,grade:"L80",pipeId:6.969,wall:0.328,drift:6.844,torque:4820,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:29.7,grade:"L80",pipeId:6.875,wall:0.375,drift:6.75,torque:5670,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:33.7,grade:"L80",pipeId:6.765,wall:0.43,drift:6.64,torque:6640,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:39.0,grade:"L80",pipeId:6.625,wall:0.5,drift:6.5,torque:7860,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:42.8,grade:"L80",pipeId:6.501,wall:0.562,drift:6.376,torque:8910,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:45.3,grade:"L80",pipeId:6.435,wall:0.595,drift:6.31,torque:9470,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:47.1,grade:"L80",pipeId:6.375,wall:0.625,drift:6.25,torque:9970,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:26.4,grade:"N80",pipeId:6.969,wall:0.328,drift:6.844,torque:4900,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:29.7,grade:"N80",pipeId:6.875,wall:0.375,drift:6.75,torque:5750,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:33.7,grade:"N80",pipeId:6.765,wall:0.43,drift:6.64,torque:6740,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:39.0,grade:"N80",pipeId:6.625,wall:0.5,drift:6.5,torque:7980,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:42.8,grade:"N80",pipeId:6.501,wall:0.562,drift:6.376,torque:9060,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:45.3,grade:"N80",pipeId:6.435,wall:0.595,drift:6.31,torque:9620,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:47.1,grade:"N80",pipeId:6.375,wall:0.625,drift:6.25,torque:10130,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:29.7,grade:"P110",pipeId:6.875,wall:0.375,drift:6.75,torque:7690,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:33.7,grade:"P110",pipeId:6.765,wall:0.43,drift:6.64,torque:9010,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:39.0,grade:"P110",pipeId:6.625,wall:0.5,drift:6.5,torque:10660,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:42.8,grade:"P110",pipeId:6.501,wall:0.562,drift:6.376,torque:12100,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:45.3,grade:"P110",pipeId:6.435,wall:0.595,drift:6.31,torque:12850,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:7.625,weight:47.1,grade:"P110",pipeId:6.375,wall:0.625,drift:6.25,torque:13530,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:24.0,grade:"J55",pipeId:8.097,wall:0.264,drift:7.972,torque:2440,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:32.0,grade:"J55",pipeId:7.921,wall:0.352,drift:7.796,torque:3720,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:32.0,grade:"J55",pipeId:7.921,wall:0.352,drift:7.796,torque:4170,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:36.0,grade:"J55",pipeId:7.825,wall:0.4,drift:7.7,torque:4340,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:36.0,grade:"J55",pipeId:7.825,wall:0.4,drift:7.7,torque:4860,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:24.0,grade:"K55",pipeId:8.097,wall:0.264,drift:7.972,torque:2630,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:32.0,grade:"K55",pipeId:7.921,wall:0.352,drift:7.796,torque:4020,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:32.0,grade:"K55",pipeId:7.921,wall:0.352,drift:7.796,torque:4520,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:8.625,weight:36.0,grade:"K55",pipeId:7.825,wall:0.4,drift:7.7,torque:4680,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:36.0,grade:"K55",pipeId:7.825,wall:0.4,drift:7.7,torque:5260,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:36.0,grade:"L80",pipeId:7.825,wall:0.4,drift:7.7,torque:6780,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:40.0,grade:"L80",pipeId:7.725,wall:0.45,drift:7.6,torque:7760,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:44.0,grade:"L80",pipeId:7.625,wall:0.5,drift:7.5,torque:8740,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:49.0,grade:"L80",pipeId:7.511,wall:0.557,drift:7.286,torque:9830,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:36.0,grade:"N80",pipeId:7.825,wall:0.4,drift:7.7,torque:6880,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:40.0,grade:"N80",pipeId:7.725,wall:0.45,drift:7.6,torque:7880,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:44.0,grade:"N80",pipeId:7.625,wall:0.5,drift:7.5,torque:8870,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:49.0,grade:"N80",pipeId:7.511,wall:0.557,drift:7.286,torque:9970,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:40.0,grade:"P110",pipeId:7.725,wall:0.45,drift:7.6,torque:10550,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:44.0,grade:"P110",pipeId:7.625,wall:0.5,drift:7.5,torque:11860,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:8.625,weight:49.0,grade:"P110",pipeId:7.511,wall:0.557,drift:7.286,torque:13350,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:9.625,weight:36.0,grade:"J55",pipeId:8.921,wall:0.352,drift:8.876,torque:3940,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:36.0,grade:"J55",pipeId:8.921,wall:0.352,drift:8.876,torque:4530,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:9.625,weight:40.0,grade:"J55",pipeId:8.835,wall:0.395,drift:8.679,torque:4520,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:40.0,grade:"J55",pipeId:8.835,wall:0.395,drift:8.679,torque:5200,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:9.625,weight:36.0,grade:"K55",pipeId:8.921,wall:0.352,drift:8.876,torque:4230,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:36.0,grade:"K55",pipeId:8.921,wall:0.352,drift:8.876,torque:4890,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round STC",od:9.625,weight:40.0,grade:"K55",pipeId:8.835,wall:0.395,drift:8.679,torque:4860,source:"API RP 5C1 Table 1 (ST&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:40.0,grade:"K55",pipeId:8.835,wall:0.395,drift:8.679,torque:5610,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:40.0,grade:"L80",pipeId:8.835,wall:0.395,drift:8.679,torque:7270,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:43.5,grade:"L80",pipeId:8.755,wall:0.435,drift:8.599,torque:8130,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:47.0,grade:"L80",pipeId:8.681,wall:0.472,drift:8.525,torque:8930,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:53.5,grade:"L80",pipeId:8.535,wall:0.545,drift:8.379,torque:10470,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:58.4,grade:"L80",pipeId:8.435,wall:0.595,drift:8.279,torque:11510,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:40.0,grade:"N80",pipeId:8.835,wall:0.395,drift:8.679,torque:7370,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:43.5,grade:"N80",pipeId:8.755,wall:0.435,drift:8.599,torque:8250,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:47.0,grade:"N80",pipeId:8.681,wall:0.472,drift:8.525,torque:9050,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:53.5,grade:"N80",pipeId:8.535,wall:0.545,drift:8.379,torque:10620,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:58.4,grade:"N80",pipeId:8.435,wall:0.595,drift:8.279,torque:11670,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:43.5,grade:"P110",pipeId:8.755,wall:0.435,drift:8.599,torque:11050,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:47.0,grade:"P110",pipeId:8.681,wall:0.472,drift:8.525,torque:12130,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:53.5,grade:"P110",pipeId:8.535,wall:0.545,drift:8.379,torque:14220,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"API",thread:"API 8-Round LTC",od:9.625,weight:58.4,grade:"P110",pipeId:8.435,wall:0.595,drift:8.279,torque:15630,source:"API RP 5C1 Table 1 (LT&C); pipe dimensions from API 5CT tables",sourceUrl:"API5C1",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "torque"],notes:""},
+ {maker:"Vallourec (VAM)",thread:"VAM TOP",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.9,driftType:"Special",tpi:6,cplOD:3.908,cplID:2.959,cplLen:7.05,makeupLoss:3.032,torque:3170,torqueMin:2860,torqueMax:3480,jointStrength:285000,source:"VAM Book technical table (VAM TOP 3-1/2 in 9.20 lb/ft) and VAM TOP make-up torque table, 105-110-115 ksi column",sourceUrl:"VAMBOOK",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplID", "cplLen", "makeupLoss", "torque", "torqueMin", "torqueMax", "jointStrength", "driftType"],notes:"Drift 2.900 is the special drift in the table; standard API drift for this pipe is 2.867."},
+ {maker:"Vallourec (VAM)",thread:"VAM TOP",od:4.5,weight:12.6,grade:"L80",pipeId:3.958,wall:0.271,drift:3.833,tpi:6,cplOD:4.969,cplID:3.895,cplLen:8.15,makeupLoss:3.587,jointStrength:288000,source:"VAM Book technical table (VAM TOP 4-1/2 in 12.60 lb/ft)",sourceUrl:"VAMBOOK",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Make-up torque for this weight is in the VAM TOP torque table, not extracted here."},
+ {maker:"JFE",thread:"JFE Lion (JFELION)",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.867,tpi:6,cplOD:3.96,cplLen:6.62,makeupLoss:2.9,jointStrength:285000,source:"JFE Steel JFELION performance table, 110 ksi column",sourceUrl:"JFE_LION",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplLen", "makeupLoss", "jointStrength"],notes:"Make-up torque is not in the JFE catalogue; get the JFE torque table."},
+ {maker:"JFE",thread:"JFE Lion (JFELION)",od:4.5,weight:12.6,grade:"L80",pipeId:3.958,wall:0.271,drift:3.833,tpi:6,cplOD:5.002,cplLen:6.62,makeupLoss:2.9,jointStrength:288000,source:"JFE Steel JFELION performance table, 80 ksi column",sourceUrl:"JFE_LION",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplLen", "makeupLoss", "jointStrength"],notes:"Make-up torque is not in the JFE catalogue."},
+ {maker:"JFE",thread:"JFE Bear (JFEBEAR)",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.867,tpi:6,cplOD:3.883,cplID:2.963,cplLen:7.09,makeupLoss:3.135,jointStrength:207000,source:"JFE JFEBEAR catalogue performance table, 3-1/2 in 9.20 lb/ft",sourceUrl:"JFEBEAR",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Joint strength shown is the 80 ksi value. Make-up torque is not in the catalogue."},
+ {maker:"JFE",thread:"JFE Bear (JFEBEAR)",od:4.5,weight:12.6,grade:"L80",pipeId:3.958,wall:0.271,drift:3.833,tpi:5,cplOD:5.0,cplID:4.906,cplLen:9.969,makeupLoss:4.43,jointStrength:288000,source:"JFE JFEBEAR catalogue performance table, 4-1/2 in 12.60 lb/ft",sourceUrl:"JFEBEAR",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "tpi", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Joint strength shown is the 80 ksi value. Make-up torque is not in the catalogue."},
+ {maker:"Tenaris",thread:"Tenaris Blue",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.867,cplOD:3.937,cplID:2.969,cplLen:8.228,makeupLoss:3.616,torque:4210,torqueMin:3790,torqueMax:4630,source:"Tenaris Blue brochure, technical data table and torque table (110 ksi column)",sourceUrl:"TENARIS_BLUE",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss", "torque", "torqueMin", "torqueMax"],notes:"Semi-flush premium connection."},
+ {maker:"Tenaris",thread:"Tenaris Blue",od:4.5,weight:12.6,grade:"L80",pipeId:3.958,wall:0.271,drift:3.833,cplOD:4.961,cplID:3.917,cplLen:9.213,makeupLoss:4.012,source:"Tenaris Blue brochure, technical data table",sourceUrl:"TENARIS_BLUE",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss"],notes:"Torque is in the 3-1/2 to 5 in torque table of the same brochure."},
+ {maker:"Tenaris",thread:"Tenaris Blue",od:2.875,weight:6.4,grade:"N80",pipeId:2.441,wall:0.217,drift:2.347,cplOD:3.307,cplID:2.406,cplLen:7.205,makeupLoss:3.202,source:"Tenaris Blue brochure, technical data table",sourceUrl:"TENARIS_BLUE",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss"],notes:"Tubing size. Torque is in the same brochure torque table."},
+ {maker:"Tenaris",thread:"Tenaris Wedge 563",od:4.5,weight:12.6,grade:"L80",pipeId:3.958,wall:0.271,drift:3.833,cplOD:5.2,cplID:3.908,cplLen:8.25,makeupLoss:3.642,jointStrength:288000,source:"TenarisHydril Wedge 563 catalogue p.25",sourceUrl:"TENARIS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Torque is not in the catalogue; it points to the TenarisHydril Running Manual."},
+ {maker:"Tenaris",thread:"Tenaris Wedge 563",od:5.5,weight:17.0,grade:"N80",pipeId:4.892,wall:0.304,drift:4.767,cplOD:6.05,cplID:4.842,cplLen:9.25,makeupLoss:3.99,jointStrength:397000,source:"TenarisHydril Wedge 563 catalogue p.25",sourceUrl:"TENARIS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Torque is not in the catalogue."},
+ {maker:"Tenaris",thread:"Tenaris Wedge 563",od:7.0,weight:26.0,grade:"P110",pipeId:6.276,wall:0.362,drift:6.151,cplOD:7.656,cplID:6.264,cplLen:10.2,makeupLoss:4.579,jointStrength:830000,source:"TenarisHydril Wedge 563 catalogue p.25",sourceUrl:"TENARIS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"Torque is not in the catalogue."},
+ {maker:"Tenaris",thread:"Tenaris Wedge 511",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.867,cplOD:3.5,cplID:2.897,makeupLoss:2.74,torque:1400,torqueMin:1200,torqueMax:2100,jointStrength:174000,source:"Tenaris Wedge 511 datasheet, 3.500 in 9.20 lb/ft P110",sourceUrl:"WEDGE511",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "makeupLoss", "torque", "torqueMin", "torqueMax", "jointStrength"],notes:"Flush connection, so coupling OD equals pipe OD."},
+ {maker:"Tenaris",thread:"Tenaris TXP Buttress",od:5.5,weight:17.0,grade:"N80",pipeId:4.892,wall:0.304,drift:4.767,cplOD:6.05,cplID:4.88,cplLen:9.45,makeupLoss:4.204,jointStrength:397000,source:"TenarisHydril TXP Buttress catalogue",sourceUrl:"TENARIS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "cplLen", "makeupLoss", "jointStrength"],notes:"API-buttress-compatible premium connection. Torque is in the running manual."},
+ {maker:"Precision Connections",thread:"Precision OG Premium Flush",od:3.5,weight:9.2,grade:"P110",pipeId:2.992,wall:0.254,drift:2.867,cplOD:3.5,cplID:2.955,makeupLoss:4.996,torque:2000,torqueMin:1800,torqueMax:2200,jointStrength:177000,source:"Precision Connections OG Premium Flush datasheet, 3.5 in 9.2 lb/ft P-110",sourceUrl:"PRECISION",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift", "cplOD", "cplID", "makeupLoss", "torque", "torqueMin", "torqueMax", "jointStrength"],notes:"Flush connection. Datasheet also states a minimum shoulder torque of 1,000 ft-lb."},
+ {maker:"API",thread:"API Buttress",od:5.5,weight:17.0,grade:"N80",pipeId:4.892,wall:0.304,drift:4.767,source:"API 5CT pipe dimensions from supplier tables; torque not published by API",sourceUrl:"DIMS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift"],notes:"API RP 5C1 has no make-up torque table for buttress casing. Coupling values must come from the manufacturer."},
+ {maker:"API",thread:"API Buttress",od:7.0,weight:26.0,grade:"P110",pipeId:6.276,wall:0.362,drift:6.151,source:"API 5CT pipe dimensions from supplier tables; torque not published by API",sourceUrl:"DIMS",ver:["maker", "thread", "od", "weight", "grade", "pipeId", "wall", "drift"],notes:"API RP 5C1 has no make-up torque table for buttress casing."},
+ {maker:"API",thread:"API Extreme-Line",od:5.0,weight:18.0,grade:"K55",torque:2700,source:"API RP 5C1 Table 2, extreme-line casing",sourceUrl:"API5C1",ver:["maker", "thread", "od", "grade", "torque"],notes:"Extreme-line torque is listed by OD and grade group only."},
+ {maker:"API",thread:"API Extreme-Line",od:7.0,weight:26.0,grade:"N80",torque:3700,source:"API RP 5C1 Table 2, extreme-line casing",sourceUrl:"API5C1",ver:["maker", "thread", "od", "grade", "torque"],notes:"Extreme-line torque is listed by OD and grade group only."},
+ {maker:"API",thread:"NC38 (3-1/2 IF) drill pipe",od:3.5,weight:13.3,grade:"G105",cplOD:4.75,cplID:2.8125,torque:10860,source:"Tool joint make-up torque table (API RP 7G values), NC38 4-3/4 in OD x 2-13/16 in ID",sourceUrl:"TJTORQUE",ver:["maker", "thread", "od", "weight", "grade", "cplOD", "cplID", "torque"],notes:"Drill pipe: the coupling fields are the tool joint OD and ID."},
+ {maker:"API",thread:"NC50 drill pipe",od:5.0,weight:19.5,grade:"S135",cplOD:6.625,cplID:3.25,torque:31020,source:"Tool joint make-up torque table (API RP 7G values), NC50 6-5/8 in OD x 3-1/4 in ID",sourceUrl:"TJTORQUE",ver:["maker", "thread", "od", "weight", "grade", "cplOD", "cplID", "torque"],notes:"Drill pipe: the coupling fields are the tool joint OD and ID."}
+];
+/* Drift option and pipe specification are stated by the cited standards:
+   API RP 5C1 Table 1 lists the standard API drift diameter and the pipe is API 5CT. */
+(function(){for(var i=0;i<DATA.length;i++){var r=DATA[i];
+  if(r.sourceUrl==='API5C1'){
+    if(!r.pipeSpec){r.pipeSpec='API 5CT';}
+    if(r.drift!==undefined&&r.drift!==null&&!r.driftType){r.driftType='API';}
+  }
+}})();
+
+var state=load();
+function load(){
+  try{var raw=localStorage.getItem(STORE);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.rows)){ensureIds(s.rows);return s;}}}catch(e){}
+  var fresh={v:2,rows:ensureIds(DATA.map(function(r){return JSON.parse(JSON.stringify(r));})),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};
+  saveState(fresh);return fresh;
+}
+function ensureIds(rows){rows.forEach(function(r){if(!r.id)r.id=uid();});return rows;}
+function saveState(s){try{localStorage.setItem(STORE,JSON.stringify(s));}catch(e){}}
+function save(){saveState(state);}
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nf(n){var v=Number(n);if(!isFinite(v)||n==='')return '';return (Math.round(v*10000)/10000).toLocaleString('en-US',{maximumFractionDigits:4});}
+function fmtOD(v){
+  var n=Number(v); if(!isFinite(n)) return String(v);
+  var whole=Math.floor(n), frac=n-whole;
+  var FR=[[0,''],[0.125,'1/8'],[0.25,'1/4'],[0.375,'3/8'],[0.5,'1/2'],[0.625,'5/8'],[0.75,'3/4'],[0.875,'7/8']];
+  var best=FR[0],bd=9;
+  FR.forEach(function(f){var d=Math.abs(frac-f[0]);if(d<bd){bd=d;best=f;}});
+  if(!best[1]) return String(whole);
+  return whole+'-'+best[1];
+}
+function has(r,k){return r[k]!==undefined&&r[k]!==null&&r[k]!=='';}
+function isVer(r,k){return !!(r.ver&&r.ver.indexOf(k)>=0);}
+function valText(r,k){var f=fieldByKey(k);if(!has(r,k))return '';if(k==='od')return fmtOD(r[k])+' in';return f&&f.type==='num'?nf(r[k])+(f.unit?' '+f.unit:''):String(r[k]);}
+function rawNum(v){if(v===undefined||v===null)return '';var s=String(v).trim().replace(/[^0-9.\-]/g,'');if(s===''||s==='-'||s==='.')return '';var n=parseFloat(s);return isFinite(n)?n:'';}
+function toast(m){var el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=m;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('show');},2400);}
+function uid(){return 'r'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);}
+function readHash(){var h=(location.hash||'').replace(/^#\/?/,'');return h||'search';}
+var ui={parsed:null,map:null,mode:'replace',raw:'',err:''};
+var TABS=[['search','Search','M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2'],['import','Import','M12 3v12M7 10l5 5 5-5M4 21h16'],['fields','Fields','M4 6h16M4 12h16M4 18h10']];
+function navHTML(){return TABS.map(function(t){return '<a href="#/'+t[0]+'" class="'+(readHash()===t[0]?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+'</a>';}).join('');}
+function pill(){
+  var el=$('#dataset-pill');if(!el)return;
+  var n=state.rows.length,gap=state.rows.filter(function(r){return !r.ver||!r.ver.length;}).length;
+  if(!n){el.className='pill';el.textContent='no data';return;}
+  if(gap){el.className='pill warn';el.textContent=gap+' of '+n+' need a datasheet';}
+  else{el.className='pill';el.textContent=n+' rows sourced';}
+}
+function distinct(k){
+  var seen={},out=[],f=state.filters||{};
+  var mk=String(f.maker||'').toLowerCase();
+  state.rows.forEach(function(r){
+    if(k!=='maker'&&mk&&String(r.maker||'').toLowerCase().indexOf(mk)<0)return;
+    if(k!=='maker'&&k!=='od'&&f.od!==''&&f.od!=null&&String(r.od)!==String(f.od))return;
+    if(k!=='maker'&&k!=='od'&&k!=='weight'&&f.weight!==''&&f.weight!=null&&String(r.weight)!==String(f.weight))return;
+    var v=r[k];if(has(r,k)&&!seen[v]){seen[v]=1;out.push(v);}
+  });
+  if(fieldByKey(k)&&fieldByKey(k).type==='num'){out.sort(function(a,b){return Number(a)-Number(b);});}else{out.sort();}
+  return out;
+}
+var PINNED=['VAM TOP','JFE Lion (JFELION)','JFE Bear (JFEBEAR)','Tenaris Blue'];
+function pinRank(r){var i=PINNED.indexOf(r.thread);return i<0?99:i;}
+function sortRows(rows){
+  return rows.slice().sort(function(a,b){
+    var pa=pinRank(a),pb=pinRank(b);
+    if(pa!==pb)return pa-pb;
+    if(a.thread!==b.thread)return String(a.thread).localeCompare(String(b.thread));
+    if(Number(a.od)!==Number(b.od))return Number(a.od)-Number(b.od);
+    if(Number(a.weight)!==Number(b.weight))return Number(a.weight)-Number(b.weight);
+    return String(a.grade).localeCompare(String(b.grade));
+  });
+}
+function filtered(){
+  var f=state.filters||{},q=(f.q||'').toLowerCase();
+  return sortRows(state.rows.filter(function(r){
+    if(f.maker&&String(r.maker||'').toLowerCase().indexOf(String(f.maker).toLowerCase())<0)return false;
+    if(f.thread&&String(r.thread||'').toLowerCase().indexOf(String(f.thread).toLowerCase())<0)return false;
+    if(f.od&&String(r.od)!==String(f.od))return false;
+    if(f.weight&&String(r.weight)!==String(f.weight))return false;
+    if(f.grade&&r.grade!==f.grade)return false;
+    if(f.material&&r.material!==f.material)return false;
+    if(f.yieldStrength&&String(r.yieldStrength)!==String(f.yieldStrength))return false;
+    if(f.pipeSpec&&r.pipeSpec!==f.pipeSpec)return false;
+    if(f.driftType&&r.driftType!==f.driftType)return false;
+    if(f.clearance&&r.clearance!==f.clearance)return false;
+    if(q){var hay=FIELDS.map(function(x){return has(r,x.k)?String(r[x.k]):'';}).join(' ').toLowerCase();if(hay.indexOf(q)<0)return false;}
+    return true;
+  }));
+}
+function comboHTML(key,label,ph){
+  var cur=(state.filters||{})[key]||'';
+  var opts=distinct(key);
+  var h='<div><label class="fl">'+esc(label)+'</label><input type="text" id="f-'+key+'" list="dl-'+key+'" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur)+'"><datalist id="dl-'+key+'">';
+  opts.forEach(function(v){h+='<option value="'+esc(v)+'"></option>';});
+  return h+'</datalist></div>';
+}
+function selOpts(k,label){
+  var cur=(state.filters||{})[k]==null?'':String(state.filters[k]);
+  var h='<div><label class="fl">'+esc(label)+'</label><select data-filter="'+k+'"><option value="">All</option>';
+  distinct(k).forEach(function(v){
+    var shown=k==='od'?fmtOD(v):((fieldByKey(k)&&fieldByKey(k).type==='num')?nf(v):v);
+    h+='<option value="'+esc(v)+'"'+(String(v)===cur?' selected':'')+'>'+esc(shown)+'</option>';
+  });
+  return h+'</select></div>';
+}
+function cell(r,f){
+  if(!has(r,f.k)) return '<span class="miss">not published</span>';
+  var t=(f.k==='od')?fmtOD(r[f.k]):(f.type==='num'?nf(r[f.k]):String(r[f.k]));
+  var gap=!r.ver||!r.ver.length;
+  var ident=(f.k==='thread'||f.k==='od'||f.k==='weight'||f.k==='grade');
+  return esc(t)+((isVer(r,f.k)||(gap&&ident))?'':'<sup class="q" title="not confirmed by the cited source">?</sup>');
+}
+function tableHTML(rows){
+  var cols=FIELDS.filter(function(f){return f.table;});
+  var h='<div class="tw"><table><thead><tr>';
+  cols.forEach(function(f){h+='<th class="'+(f.type==='num'?'num':'')+'">'+esc(f.label)+(f.unit?' <span style="font-weight:500">('+esc(f.unit)+')</span>':'')+'</th>';});
+  h+='</tr></thead><tbody>';
+  if(!rows.length){h+='<tr><td colspan="'+cols.length+'" style="cursor:default"><div class="empty">Nothing matches.</div></td></tr>';}
+  rows.forEach(function(r){
+    var gap=!r.ver||!r.ver.length;
+    h+='<tr data-row="'+esc(r.id)+'">';
+    cols.forEach(function(f){
+      var t=cell(r,f);
+      if(f.k==='thread'&&gap) t+=' <span class="badge gap">needs sheet</span>';
+      h+='<td class="'+(f.type==='num'?'num':'')+'">'+t+'</td>';
+    });
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function viewSearch(){
+  var rows=filtered();
+  var h='<div class="card"><h2>Find a connection</h2><div class="grid g2">'+
+    comboHTML('maker','1. Company','e.g. VAM')+selOpts('od','2. Pipe OD (in)')+selOpts('weight','3. Weight (lb/ft)')+selOpts('grade','4. Grade')+comboHTML('thread','Thread type (optional)','e.g. Blue')+
+    '</div><div class="hint" style="margin-top:8px">Each step narrows the next: only the weights that exist for that OD are offered, then only the grades that exist for that weight.</div>'+
+    '<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">More filters (the fields the makers\' datasheet tools also ask for)</summary><div class="grid g2" style="margin-top:8px">'+
+    selOpts('material','Material family')+selOpts('yieldStrength','Yield strength (ksi)')+selOpts('pipeSpec','Pipe specification')+selOpts('driftType','Drift type')+selOpts('clearance','Coupling clearance')+
+    '</div></details><div style="margin-top:10px"><label class="fl">Search anything</label><input type="text" id="q" placeholder="e.g. 3-1/2 P110 VAM" value="'+esc((state.filters||{}).q||'')+'"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn ghost" data-action="clear-filters">Clear filters</button></div></div>';
+  h+='<div class="card" style="padding:10px 12px"><div class="row" style="align-items:center"><b id="count-line" style="font-size:13.5px">'+rows.length+' of '+state.rows.length+' connections</b><div class="spacer"></div><span class="hint hide-sm">Tap a row for the full data and its source</span></div></div>';
+  h+='<div id="rows-host">'+tableHTML(rows)+'</div>';
+  h+='<div class="card" style="margin-top:12px"><div class="hint">A value marked <sup class="q">?</sup> is shown but not confirmed by the cited source. <b>not published</b> means the source does not state it. <b>needs sheet</b> means no public source exists for that connection yet.</div></div>';
+  return h;
+}
+/* The result screen follows the layout of the makers' own connection data sheets
+   (Vallourec VAM Connection Data Sheet, Tenaris OCTG datasheet): a header line, then
+   pipe body properties, connection properties and joint performances, an imperial/metric
+   switch, and the source document under it. */
+var CDS=[
+  {t:'Pipe body properties',keys:['od','weight','wall','pipeId','drift','driftType','grade','yieldStrength','material','pipeSpec']},
+  {t:'Connection properties',keys:['cplOD','cplID','cplLen','makeupLoss','clearance','tpi','taper','threadHeight','standoff']},
+  {t:'Joint performances',keys:['jointStrength','torqueMin','torque','torqueMax']}
+];
+var METRIC={'in':{f:25.4,u:'mm'},'lb/ft':{f:1.48816394,u:'kg/m'},'ft-lb':{f:1.35581795,u:'N\u00b7m'},'lbf':{f:0.0044482216,u:'kN'}};
+function metricVal(f,v){
+  var m=METRIC[f.unit];if(!m)return '';
+  var x=Number(v);if(!isFinite(x)||v==='')return '';
+  var y=x*m.f,s;
+  if(y>=1000)s=(Math.round(y*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});
+  else if(y>=10)s=(Math.round(y*100)/100).toString();
+  else s=(Math.round(y*1000)/1000).toString();
+  return s+' '+m.u;
+}
+function unitsMode(){return ui.units==='metric'?'metric':'imperial';}
+function cellVal(r,f){
+  if(!has(r,f.k))return '';
+  var v=r[f.k];
+  if(unitsMode()==='metric'){
+    if(f.k==='od'){var mo=metricVal({unit:'in'},v);if(mo)return mo;}
+    else if(f.type==='num'){var mv=metricVal(f,v);if(mv)return mv;}
+  }
+  if(f.k==='od')return fmtOD(v);
+  return f.type==='num'?nf(v):String(v);
+}
+function todayStr(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function openDetail(id){
+  var r=null;
+  for(var i=0;i<state.rows.length;i++){if(state.rows[i].id===id){r=state.rows[i];break;}}
+  if(!r)return;
+  ui.openId=id;
+  var gap=!r.ver||!r.ver.length;
+  var mode=unitsMode();
+  var h='<div class="sheet-backdrop" data-action="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true">'+
+    '<div class="sheet-head"><b>'+esc(r.thread||'Connection')+'</b>'+
+    (gap?'<span class="badge gap">needs manufacturer sheet</span>':'')+
+    '<button class="x" data-action="close-sheet" aria-label="Close">\u00d7</button></div>'+
+    '<div class="hint">'+esc([fmtOD(r.od)+' in',(r.weight?nf(r.weight)+' lb/ft':''),(r.grade||''),(r.maker||'')].filter(Boolean).join(' \u00b7 '))+'</div>'+
+    '<div class="row" style="align-items:center;margin:8px 0 4px"><span class="hint">Generated on '+esc(todayStr())+'</span><div class="spacer"></div>'+
+    '<button class="chip '+(mode==='imperial'?'on':'')+'" data-action="units" data-u="imperial">Imperial</button>'+
+    '<button class="chip '+(mode==='metric'?'on':'')+'" data-action="units" data-u="metric">Metric</button></div>';
+  CDS.forEach(function(sec){
+    var any=sec.keys.some(function(k){return has(r,k);});
+    if(!any)return;
+    h+='<div class="sec-t">'+esc(sec.t)+'</div>';
+    sec.keys.forEach(function(k){
+      var f=fieldByKey(k);if(!f)return;
+      var v=cellVal(r,f);
+      var tag='';
+      if(v&&!isVer(r,k)&&!(gap&&(k==='thread'||k==='od'||k==='weight'||k==='grade')))tag=' <span class="badge q2">unconfirmed</span>';
+      var showUnit=f.unit&&!(mode==='metric'&&METRIC[f.unit]);
+      h+='<div class="kv"><span>'+esc(f.label)+(showUnit?' ('+esc(f.unit)+')':'')+'</span><b class="'+(v?'':'miss')+'">'+(v?esc(v)+tag:'not published')+'</b></div>';
+    });
+  });
+  h+='<div class="sec-t">Source</div>';
+  h+='<div class="kv"><span>Document</span><b style="text-align:right;max-width:62%">'+esc(r.source||'\u2014')+'</b></div>';
+  if(r.sourceUrl)h+='<div class="kv"><span>Link</span><b style="text-align:right;max-width:62%;overflow-wrap:anywhere"><a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">'+esc(r.sourceUrl.replace(/^https?:\/\//,'').slice(0,44))+'\u2026</a></b></div>';
+  if(r.notes)h+='<div class="hint" style="margin-top:10px">'+esc(r.notes)+'</div>';
+  if(mode==='metric')h+='<div class="hint" style="margin-top:10px">Metric values are converted from the published imperial figures (1 in = 25.4 mm, 1 lb/ft = 1.488 kg/m, 1 ft-lb = 1.356 N\u00b7m, 1 lbf = 0.004448 kN). The source publishes imperial.</div>';
+  if(gap)h+='<div class="hint" style="margin-top:10px;color:var(--warn)">No public source states these values. Get the manufacturer datasheet before using this connection.</div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn ghost" data-action="copy-row" data-id="'+esc(r.id)+'">Copy this row</button><button class="btn" data-action="close-sheet">Close</button></div></div>';
+  $('#sheet-root').innerHTML=h;
+}
+function closeSheet(){$('#sheet-root').innerHTML='';}
+function rowText(r){return FIELDS.map(function(f){return has(r,f.k)?(f.type==='num'?nf(r[f.k]):String(r[f.k])):'';}).join(' | ');}
+function columnList(){return FIELDS.map(function(f){return f.unit?f.label+' ('+f.unit+')':f.label;}).join(', ');}
+function csvTemplate(){
+  var head=FIELDS.map(function(f){return '"'+f.label.replace(/"/g,'""')+'"';}).join(',');
+  var ex=DATA[0];
+  var row=FIELDS.map(function(f){var v=ex[f.k];return '"'+(v==null?'':String(v).replace(/"/g,'""'))+'"';}).join(',');
+  return head+'\n'+row+'\n';
+}
+function viewFields(){
+  var n=state.rows.length;
+  var h='<div class="card"><h2>Fields and units</h2><div class="hint">Every column this tool reads. Required fields must be present on a row or the row is skipped on import. Coverage counts rows that carry a value. The field set follows the input fields the makers\' own datasheet tools ask for: Vallourec\'s Connection Data Sheet configurator requires OD, weight, connection, material family, yield strength and grade (with optional drift option, special clearance, special bevel, minimum wall, design variation and lubricant), and Tenaris\'s OCTG datasheet tool requires unit system, OD, wall thickness (weight), grade and connection. A field at 0 coverage is something the sheet still has to supply.</div></div>';
+  h+='<div class="tw"><table><thead><tr><th>Field</th><th>Unit</th><th>Used as</th><th class="num">Coverage</th></tr></thead><tbody>';
+  FIELDS.forEach(function(f){
+    var have=state.rows.filter(function(r){return has(r,f.k);}).length;
+    var role=f.req?'<span class="badge">required</span>':(f.filter?'<span class="badge">filter</span>':(f.table?'<span class="badge">column</span>':'<span class="hint">detail</span>'));
+    h+='<tr><td><b>'+esc(f.label)+'</b></td><td>'+esc(f.unit||'—')+'</td><td>'+role+'</td><td class="num '+(n&&have===n?'ok':(have?'':'bad'))+'">'+have+' / '+n+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  var missing=FIELDS.filter(function(f){return f.req===true||n===0?false:state.rows.some(function(r){return !has(r,f.k);});});
+  h+='<div class="card" style="margin-top:12px"><h2>What the current data does not have</h2>'+
+    (missing.length?'<div class="hint">Empty on at least one row:</div><ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">'+missing.map(function(f){return '<li>'+esc(f.label)+(f.unit?' ('+esc(f.unit)+')':'')+'</li>';}).join('')+'</ul>':'<div class="hint">Every field has a value on every row.</div>')+'</div>';
+  var bySrc={};
+  state.rows.forEach(function(r){var k=r.source||'—';(bySrc[k]=bySrc[k]||{n:0,url:r.sourceUrl||''}).n++;});
+  h+='<div class="card"><h2>Sources in the data</h2><div class="hint">Each row points at the document its values came from. Open a row to see the link.</div><ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">';
+  Object.keys(bySrc).forEach(function(k){h+='<li>'+esc(k)+' — '+bySrc[k].n+' row'+(bySrc[k].n===1?'':'s')+'</li>';});
+  h+='</ul></div>';
+  h+='<div class="card"><h2>Column list for the sheet</h2><div class="hint">Put this header on the first row of Adham\u2019s sheet and the importer will match the columns by name.</div>'+
+    '<textarea id="col-list" readonly style="margin-top:8px;min-height:120px">'+esc(columnList())+'</textarea>'+
+    '<div class="row" style="margin-top:8px"><button class="btn primary" data-action="copy-cols">Copy column list</button><button class="btn" data-action="dl-template">Download CSV template</button></div></div>';
+  return h;
+}
+function viewImport(){
+  var h='<div class="card"><h2>Import connection data</h2><div class="hint">Paste rows from Excel or upload a CSV/TSV file. The first row must hold the column names. Nothing leaves this device.</div>'+
+   '<textarea id="raw" placeholder="Thread type\tPipe OD\tWeight\tGrade\tCoupling OD\tCoupling ID\tMake-up loss\tMake-up torque\tSource" style="margin-top:10px">'+esc(ui.raw||'')+'</textarea>'+
+   '<div class="row" style="margin-top:8px"><button class="btn primary" data-action="parse">Read the table</button>'+
+   '<label class="btn" style="display:inline-flex;align-items:center">Upload file<input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" style="display:none"></label></div>'+
+   (ui.err?'<div class="hint bad" style="margin-top:8px">'+esc(ui.err)+'</div>':'')+'</div>';
+  if(ui.parsed){
+    var p=ui.parsed;
+    h+='<div class="card"><h2>Map the columns</h2><div class="hint">'+p.rows.length+' rows, '+p.headers.length+' columns. Pick the column for each field; leave it on “not in sheet” to skip.</div>'+
+      '<div class="tw maptbl" style="margin-top:10px"><table><thead><tr><th>Field</th><th>Unit</th><th>Column</th></tr></thead><tbody>';
+    FIELDS.forEach(function(f){
+      h+='<tr><td><b>'+esc(f.label)+'</b>'+(f.req?' <span class="badge">required</span>':'')+'</td><td>'+esc(f.unit||'—')+'</td><td><select data-map="'+f.k+'"><option value="">not in sheet</option>';
+      p.headers.forEach(function(hd,i){h+='<option value="'+i+'"'+(String(ui.map[f.k])===String(i)?' selected':'')+'>'+esc(hd||('column '+(i+1)))+'</option>';});
+      h+='</select></td></tr>';
+    });
+    h+='</tbody></table></div><h3>Preview</h3><div class="tw"><table><thead><tr>';
+    var show=FIELDS.filter(function(f){return ui.map[f.k]!==''&&ui.map[f.k]!=null;});
+    show.forEach(function(f){h+='<th>'+esc(f.label)+'</th>';});
+    h+='</tr></thead><tbody>';
+    p.rows.slice(0,3).forEach(function(cells){h+='<tr style="cursor:default">';show.forEach(function(f){h+='<td>'+esc(cells[ui.map[f.k]]==null?'':cells[ui.map[f.k]])+'</td>';});h+='</tr>';});
+    h+='</tbody></table></div><h3>Where the rows go</h3><div class="row">'+
+      '<label class="chip '+(ui.mode==='replace'?'on':'')+'" data-mode="replace">Replace everything</label>'+
+      '<label class="chip '+(ui.mode==='append'?'on':'')+'" data-mode="append">Add to what is there</label></div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn primary" data-action="do-import">Import rows</button><button class="btn" data-action="cancel-parse">Cancel</button></div>'+
+      '<div class="hint" style="margin-top:8px">Imported rows are treated as stated by the source named in the sheet.</div></div>';
+  }
+  h+='<div class="card"><h2>Backup</h2><div class="row" style="margin-top:4px"><button class="btn ghost" data-action="export">Download JSON backup</button>'+
+    '<label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input id="restore" type="file" accept=".json,application/json" style="display:none"></label>'+
+    '<button class="btn danger" data-action="reset">Reset to built-in data</button></div></div>';
+  return h;
+}
+function splitLine(line,d){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else{q=!q;}}else if(c===d&&!q){out.push(cur);cur='';}else{cur+=c;}}out.push(cur);return out;}
+function parseTable(text){
+  var lines=String(text||'').replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim()!=='';});
+  if(lines.length<2)return {err:'Need a header row and at least one data row.'};
+  var head=lines[0];
+  var cand=[['\t',(head.match(/\t/g)||[]).length],['|',(head.match(/\|/g)||[]).length],[',',(head.match(/,/g)||[]).length],[';',(head.match(/;/g)||[]).length]];
+  cand.sort(function(a,b){return b[1]-a[1];});
+  var d=cand[0][1]>0?cand[0][0]:'\t';
+  var rows=lines.map(function(l){return splitLine(l,d).map(function(c){return String(c).trim();});});
+  return {headers:rows[0],rows:rows.slice(1),delim:d};
+}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function guessMap(headers){
+  var map={},used={};
+  FIELDS.forEach(function(f){
+    var best='',target=[norm(f.label)].concat(f.aliases.map(norm));
+    headers.forEach(function(hd,i){
+      if(best!==''||used[i])return;var n=norm(hd);if(!n)return;
+      if(target.indexOf(n)>=0){best=i;return;}
+      for(var j=0;j<target.length;j++){if(n.indexOf(target[j])===0||target[j].indexOf(n)===0){best=i;return;}}
+    });
+    if(best!=='')used[best]=1;
+    map[f.k]=best;
+  });
+  return map;
+}
+function applyImport(){
+  var p=ui.parsed;if(!p)return;
+  var out=[],skipped=[];
+  p.rows.forEach(function(cells){
+    var r={id:uid(),ver:[]};
+    FIELDS.forEach(function(f){
+      var idx=ui.map[f.k];
+      if(idx===''||idx==null)return;
+      var c=cells[idx];if(c===undefined||c===null)return;
+      var s=String(c).trim();if(s==='')return;
+      if(f.type==='num'){var n=rawNum(s);if(n!==''){r[f.k]=n;r.ver.push(f.k);}}
+      else{r[f.k]=s;if(f.k!=='notes')r.ver.push(f.k);}
+    });
+    var miss=FIELDS.filter(function(f){return f.req&&!has(r,f.k);}).map(function(f){return f.label;});
+    if(miss.length){skipped.push(miss.join(', '));return;}
+    out.push(r);
+  });
+  if(ui.mode==='replace')state.rows=out;else state.rows=state.rows.concat(out);
+  save();ui.parsed=null;ui.map=null;ui.raw='';
+  toast('Imported '+out.length+' row'+(out.length===1?'':'s')+(skipped.length?', skipped '+skipped.length+' ('+skipped[0]+')':''));
+  location.hash='#/search';render();
+}
+document.addEventListener('input',function(ev){
+  var el=ev.target;if(!el)return;
+  if(el.id==='f-maker'||el.id==='f-thread'){
+    var key=el.id.slice(2);
+    state.filters[key]=el.value;
+    if(key==='maker'){
+      state.filters.od='';state.filters.weight='';state.filters.grade='';
+      var dl=$('#dl-thread');
+      if(dl){dl.innerHTML=distinct('thread').map(function(v){return '<option value="'+esc(v)+'"></option>';}).join('');}
+    }
+    var host=$('#rows-host');
+    if(host){host.innerHTML=tableHTML(filtered());var c=$('#count-line');if(c)c.textContent=filtered().length+' of '+state.rows.length+' connections';}
+    return;
+  }
+  if(el.id==='q'){state.filters.q=el.value;var host=$('#rows-host');if(host){host.innerHTML=tableHTML(filtered());var c=$('#count-line');if(c)c.textContent=filtered().length+' of '+state.rows.length+' connections';}}
+  if(el.id==='raw')ui.raw=el.value;
+});
+document.addEventListener('change',function(ev){
+  var el=ev.target;if(!el)return;
+  if(el.getAttribute&&el.getAttribute('data-filter')){var fk=el.getAttribute('data-filter');state.filters[fk]=el.value;
+      if(fk==='od'){state.filters.weight='';state.filters.grade='';}
+      if(fk==='weight'){state.filters.grade='';}
+      save();render();return;}
+  if(el.getAttribute&&el.getAttribute('data-map')){ui.map[el.getAttribute('data-map')]=el.value;render();return;}
+  if(el.id==='file'&&el.files&&el.files[0]){var fr=new FileReader();fr.onload=function(){ui.raw=String(fr.result||'');var p=parseTable(ui.raw);ui.parsed=p.err?null:p;ui.err=p.err||'';ui.map=p.err?null:guessMap(p.headers);render();};fr.readAsText(el.files[0]);return;}
+  if(el.id==='restore'&&el.files&&el.files[0]){var f2=new FileReader();f2.onload=function(){try{var d=JSON.parse(String(f2.result||''));if(!d||!Array.isArray(d.rows))throw 0;state.rows=d.rows;save();render();toast('Restored '+d.rows.length+' rows');}catch(e){toast('That file is not a backup');}};f2.readAsText(el.files[0]);return;}
+});
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest?ev.target.closest('[data-action],[data-row],[data-mode]'):null;
+  if(!el)return;
+  if(el.hasAttribute('data-mode')){ui.mode=el.getAttribute('data-mode');render();return;}
+  var rid=el.getAttribute('data-row');
+  if(rid&&!el.hasAttribute('data-action')){openDetail(rid);return;}
+  var a=el.getAttribute('data-action');
+  if(a==='clear-filters'){state.filters={maker:'',thread:'',od:'',weight:'',grade:'',q:''};save();render();return;}
+  if(a==='units'){ui.units=el.getAttribute('data-u');if(ui.openId)openDetail(ui.openId);return;}
+  if(a==='close-sheet'){closeSheet();return;}
+  if(a==='parse'){var raw=($('#raw')||{}).value||'';ui.raw=raw;var p=parseTable(raw);ui.parsed=p.err?null:p;ui.err=p.err||'';ui.map=p.err?null:guessMap(p.headers);render();return;}
+  if(a==='cancel-parse'){ui.parsed=null;ui.map=null;render();return;}
+  if(a==='do-import'){applyImport();return;}
+  if(a==='copy-cols'){copyText(columnList(),'Column list copied');return;}
+  if(a==='dl-template'){download('thread-ref-template.csv',csvTemplate(),'text/csv');return;}
+  if(a==='export'){download('thread-ref-backup.json',JSON.stringify({v:2,rows:state.rows},null,1),'application/json');return;}
+  if(a==='reset'){if(!confirm('Replace the rows on this device with the built-in data?'))return;state={v:2,rows:ensureIds(DATA.map(function(r){return JSON.parse(JSON.stringify(r));})),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};save();render();toast('Reset');return;}
+  if(a==='copy-row'){var id=el.getAttribute('data-id');for(var i=0;i<state.rows.length;i++){if(state.rows[i].id===id){copyText(rowText(state.rows[i]),'Row copied');break;}}return;}
+});
+function copyText(t,m){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(m);},function(){fb(t,m);});return;}}catch(e){}fb(t,m);}
+function fb(t,m){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(m);}catch(e){toast('Copy not available here');}ta.remove();}
+function download(name,text,mime){try{var b=new Blob([text],{type:mime||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){toast('Download failed here');}}
+window.addEventListener('hashchange',function(){closeSheet();render();});
+window.addEventListener('error',function(e){var b=document.createElement('div');b.className='toast show';b.style.background='#b42318';b.textContent='Error: '+(e.message||'');document.body.appendChild(b);setTimeout(function(){b.remove();},4000);});
+function render(){
+  var tab=readHash();
+  $('#view').innerHTML=(tab==='import')?viewImport():(tab==='fields'?viewFields():viewSearch());
+  $('#nav').innerHTML=navHTML();pill();
+}
+if(!location.hash)location.hash='#/search';
+render();
+})();
+</script>
+</body>
+</html>
