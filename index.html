@@ -47,6 +47,8 @@ label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margi
 .combo-list .opt:last-child{border-bottom:0}
 .combo-list .opt.on{background:var(--soft);color:var(--accent-2);font-weight:600}
 .combo-list .none{padding:11px 12px;font-size:13px;color:var(--muted)}
+.combo-list .grp{padding:9px 12px 4px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:#f7faf9;border-bottom:1px solid var(--line)}
+.combo-list .opt .n{float:right;color:var(--muted);font-weight:600;font-size:12.5px}
 select,input[type=text],input[type=number],textarea{
   width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
 textarea{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
@@ -754,6 +756,22 @@ function comboHTML(key,label,ph){
 }
 /* A tap on the field opens our own list. A native datalist does not open on iOS Safari,
    which left the company names unreachable on the phone. */
+function comboCounts(key){
+  var seen={},out=[],f=state.filters||{},mk=String(f.maker||'').toLowerCase();
+  var odF=(f.od===''||f.od==null)?'':String(f.od);
+  var wtF=(f.weight===''||f.weight==null)?'':String(f.weight);
+  state.rows.forEach(function(r){
+    if(key!=='maker'&&mk&&String(r.maker||'').toLowerCase().indexOf(mk)<0)return;
+    if(key!=='maker'&&key!=='od'&&odF&&String(r.od)!==odF)return;
+    if(key!=='maker'&&key!=='od'&&key!=='weight'&&wtF&&String(r.weight)!==wtF)return;
+    if(!has(r,key))return;
+    var v=r[key];
+    if(!seen[v]){seen[v]={v:v,n:0};out.push(seen[v]);}
+    seen[v].n++;
+  });
+  out.sort(function(a,b){return String(a.v).localeCompare(String(b.v));});
+  return out;
+}
 function comboOptions(key){
   var q=String(((state.filters||{})[key])||'').toLowerCase();
   var out=distinct(key);
@@ -763,10 +781,33 @@ function comboOptions(key){
 function renderCombo(key){
   var box=$('#cl-'+key);if(!box)return;
   var cur=(state.filters||{})[key]||'';
-  var opts=comboOptions(key);
-  box.innerHTML=opts.length?opts.map(function(v){
-    return '<div class="opt'+(String(v)===String(cur)?' on':'')+'" role="option" data-opt="'+esc(v)+'" data-key="'+key+'">'+esc(v)+'</div>';
-  }).join(''):'<div class="none">No match</div>';
+  var q=String(cur).toLowerCase();
+  var items=comboCounts(key);
+  if(q){var f=items.filter(function(o){return String(o.v).toLowerCase().indexOf(q)>=0;});if(f.length)items=f;}
+  items=items.slice(0,120);
+  var html='';
+  if(key==='thread'){
+    /* every thread in the catalogue, grouped under its manufacturer */
+    var groups={},order=[];
+    items.forEach(function(o){
+      var mk='';
+      for(var i=0;i<state.rows.length;i++){if(state.rows[i].thread===o.v){mk=state.rows[i].maker||'\u2014';break;}}
+      if(!groups[mk]){groups[mk]={n:0,items:[]};order.push(mk);}
+      groups[mk].n+=o.n;groups[mk].items.push(o);
+    });
+    order.sort();
+    order.forEach(function(mk){
+      html+='<div class="grp">'+esc(mk)+' \u00b7 '+groups[mk].n+'</div>';
+      groups[mk].items.forEach(function(o){
+        html+='<div class="opt'+(String(o.v)===String(cur)?' on':'')+'" role="option" data-opt="'+esc(o.v)+'" data-key="'+key+'">'+esc(o.v)+'<span class="n">'+o.n+'</span></div>';
+      });
+    });
+  } else {
+    html=items.map(function(o){
+      return '<div class="opt'+(String(o.v)===String(cur)?' on':'')+'" role="option" data-opt="'+esc(o.v)+'" data-key="'+key+'">'+esc(o.v)+'<span class="n">'+o.n+'</span></div>';
+    }).join('');
+  }
+  box.innerHTML=html||'<div class="none">No match</div>';
   box.hidden=false;
 }
 function closeCombos(except){
@@ -778,8 +819,18 @@ function closeCombos(except){
 function selOpts(k,label){
   var cur=(state.filters||{})[k]==null?'':String(state.filters[k]);
   var h='<div><label class="fl">'+esc(label)+'</label><select data-filter="'+k+'"><option value="">All</option>';
+  var cnt={};
+  state.rows.forEach(function(r){
+    var mk=String((state.filters||{}).maker||'').toLowerCase();
+    if(k!=='maker'&&mk&&String(r.maker||'').toLowerCase().indexOf(mk)<0)return;
+    if(k==='weight'&&(state.filters||{}).od!==''&&(state.filters||{}).od!=null&&String(r.od)!==String((state.filters||{}).od))return;
+    if(k==='grade'&&(state.filters||{}).weight!==''&&(state.filters||{}).weight!=null&&String(r.weight)!==String((state.filters||{}).weight))return;
+    if(k==='grade'&&(state.filters||{}).od!==''&&(state.filters||{}).od!=null&&String(r.od)!==String((state.filters||{}).od))return;
+    if(has(r,k))cnt[r[k]]=(cnt[r[k]]||0)+1;
+  });
   distinct(k).forEach(function(v){
     var shown=k==='od'?fmtOD(v):((fieldByKey(k)&&fieldByKey(k).type==='num')?nf(v):v);
+    if(cnt[v])shown+=' \u00b7 '+cnt[v];
     h+='<option value="'+esc(v)+'"'+(String(v)===cur?' selected':'')+'>'+esc(shown)+'</option>';
   });
   return h+'</select></div>';
@@ -1083,4 +1134,4 @@ render();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
-   </html>
+  </html>
