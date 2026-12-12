@@ -683,7 +683,8 @@ function load(){
       if(s&&Array.isArray(s.rows)){
         /* The shipped catalogue is always rebuilt from this build's DATA, so a device that
            still holds an older copy gets the new rows. Rows the user imported are kept. */
-        var mine=s.rows.filter(function(r){return !r.seed;});
+        var builtin={};DATA.forEach(function(r){if(r.sourceUrl)builtin[r.sourceUrl]=1;});
+        var mine=s.rows.filter(function(r){return !r.seed&&!(r.sourceUrl&&builtin[r.sourceUrl]);});
         var rebuilt=seedRows().concat(mine);
         if(rebuilt.length!==s.rows.length||s.dataVer!==DATA_VER){saveState({v:2,dataVer:DATA_VER,rows:rebuilt,filters:s.filters||{},lang:s.lang});}
         s.rows=rebuilt;s.dataVer=DATA_VER;
