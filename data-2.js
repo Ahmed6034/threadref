@@ -605,3 +605,27 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
 
 /* catalogue version: bumped whenever this file changes, so a device holding an older copy rebuilds its rows. */
 window.TR_VER='2026-12-12e';
+
+/* --- Connection Data Sheet fields, taken from the Vallourec connection data sheet for the row named
+   in cdsNote. Rows without a sheet keep these empty and the app shows not published. --- */
+(function(){
+  var R=window.TR_ROWS||[],i,r;
+  var CDS={
+    'VAM TOP|3.5|9.2|P110':{pipeId:2.992,wall:0.254,minWallPct:87.5,plainEndWeight:8.81,gradeType:'API 5CT',
+      minYield:110,maxYield:140,minUTS:125,pipeBodyYield:285,internalYield:13970,collapse:13530,
+      connType:'Premium Threaded & Coupled',cplOD:3.908,cplID:2.959,makeupLoss:3.032,cplLen:7.05,
+      tensionEff:100,compressionEff:100,intPressureEff:100,extPressureEff:100,
+      torqueMin:2860,torque:3170,torqueMax:3480,shoulderMin:160,shoulderMax:2210,deltaTurnMin:0.010,deltaTurnMax:0.100,
+      tensionStrength:285,compressionStrength:285,intPressureRes:13970,extPressureRes:13530,
+      maxBendStructural:144,maxBendSeal:30,couplingFaceLoad:159,
+      cdsNote:'Vallourec connection data sheet (CDS), VAM TOP 3-1/2 in 9.20 lb/ft P110, API drift 2.867 in, generated 13 Dec 2025'}
+  };
+  for(i=0;i<R.length;i++){r=R[i];
+    var k=r.thread+'|'+r.od+'|'+r.weight+'|'+r.grade;
+    var d=CDS[k];if(!d)continue;
+    for(var f in d){ if(f==='cdsNote'){r.cdsNote=d[f];} else {r[f]=d[f];} }
+    r.source='Vallourec connection data sheet (CDS) for this exact size and grade';
+    r.sourceUrl='https://www.vamservices.com/en/products/vam-connection-data-sheet';
+    r.notes='Every value on this row is from the maker connection data sheet for this size and grade. Drift is the API drift the sheet states.';
+  }
+})();
