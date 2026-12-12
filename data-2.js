@@ -587,3 +587,18 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
     if((r.ver||[]).indexOf('torque')<0){r.ver=(r.ver||[]).concat(['torqueMin','torque','torqueMax']);}
   }
 })();
+
+/* --- drift column: the DRIFT column carries the API 5CT drift for every tubing row; the maker's
+   special or alternate drift is kept as a separate field and named in the row note. --- */
+(function(){
+  var R=window.TR_ROWS||[],i,r;
+  for(i=0;i<R.length;i++){r=R[i];
+    if(r.drift==null||r.driftApi==null)continue;
+    if(Math.abs(r.drift-r.driftApi)<0.0015)continue;
+    r.driftSpecial=r.drift;
+    var marker=(r.driftType||'').charAt(0).toUpperCase();
+    r.drift=r.driftApi;
+    r.driftType='API';
+    r.notes='Drift '+r.driftApi+' in is the API 5CT drift for this pipe body. The connection special drift published by the maker is '+r.driftSpecial+' in'+(marker?' ('+marker+')':'')+'; that is the drift the maker running procedure assumes.';
+  }
+})();
