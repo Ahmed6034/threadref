@@ -576,3 +576,14 @@ window.TR_ROWS=(window.TR_ROWS||[]).concat([
   }
   window.TR_ROWS=kept;
 })();
+
+/* --- corrections pass four: make-up torque for the surviving VAM TOP HT 5-1/2 in 26.00 lb/ft rows. --- */
+(function(){
+  var R=window.TR_ROWS||[],tq={'L80':[12100,13400,14700],'T95':[13700,15200,16700],'P110':[15050,16650,18250],'Q125':[15650,17350,19050]},i,r;
+  for(i=0;i<R.length;i++){r=R[i];
+    if(r.thread!=='VAM TOP HT'||r.od!==5.5||r.weight!==26)continue;
+    if(!tq[r.grade])continue;
+    r.torqueMin=tq[r.grade][0];r.torque=tq[r.grade][1];r.torqueMax=tq[r.grade][2];
+    if((r.ver||[]).indexOf('torque')<0){r.ver=(r.ver||[]).concat(['torqueMin','torque','torqueMax']);}
+  }
+})();
