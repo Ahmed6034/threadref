@@ -669,9 +669,30 @@ var DATA=[
 }})();
 
 var state=load();
+/* The built-in catalogue ships with the app. When this version's data is newer than what a
+   device has stored, the built-in rows are replaced and any rows the user imported are kept. */
+var DATA_VER='2026-12-12a';
+function seedRows(){
+  return ensureIds(DATA.map(function(r){var c=JSON.parse(JSON.stringify(r));c.seed=1;return c;}));
+}
 function load(){
-  try{var raw=localStorage.getItem(STORE);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.rows)){ensureIds(s.rows);return s;}}}catch(e){}
-  var fresh={v:2,rows:ensureIds(DATA.map(function(r){return JSON.parse(JSON.stringify(r));})),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};
+  try{
+    var raw=localStorage.getItem(STORE);
+    if(raw){
+      var s=JSON.parse(raw);
+      if(s&&Array.isArray(s.rows)){
+        if(s.dataVer!==DATA_VER){
+          var mine=s.rows.filter(function(r){return !r.seed;});
+          s.rows=seedRows().concat(mine);
+          s.dataVer=DATA_VER;
+          saveState(s);
+        }
+        ensureIds(s.rows);
+        return s;
+      }
+    }
+  }catch(e){}
+  var fresh={v:2,dataVer:DATA_VER,rows:seedRows(),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};
   saveState(fresh);return fresh;
 }
 function ensureIds(rows){rows.forEach(function(r){if(!r.id)r.id=uid();});return rows;}
@@ -1134,4 +1155,4 @@ render();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
-  </html>
+   </html>
