@@ -777,3 +777,5 @@ window.TR_VER='2026-12-12e';
   setInterval(run,200);
   document.addEventListener('click',function(){setTimeout(run,60);},true);
 })();
+/* catalogue version: bump when this file changes so devices rebuild their rows. */
+window.TR_VER='2026-12-12f';
