@@ -160,6 +160,7 @@ function fieldByKey(k){for(var i=0;i<FIELDS.length;i++){if(FIELDS[i].k===k)retur
    A value present but not listed in `ver` is shown with a question mark; an empty field shows "not published". */
 var DATA=[];                 /* filled by the data files below */
 var DATA_FILES=['data-1.js','data-2.js'];
+var DATA_Q='?v=2026-12-12c';  /* bump when the data files change so browsers refetch them */
 var dataStale=false;         /* true when the data files could not be reached */
 /* Drift option and pipe specification are stated by the cited standards:
    API RP 5C1 Table 1 lists the standard API drift diameter and the pipe is API 5CT. */
@@ -669,7 +670,7 @@ function boot(){
 (function loadCatalogue(i){
   if(i>=DATA_FILES.length){boot();return;}
   var el=document.createElement('script');
-  el.src=DATA_FILES[i];
+  el.src=DATA_FILES[i]+DATA_Q;
   el.onload=function(){loadCatalogue(i+1);};
   el.onerror=function(){dataStale=true;boot();};
   document.head.appendChild(el);
@@ -678,4 +679,4 @@ function boot(){
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
-  </html>
+</html>
