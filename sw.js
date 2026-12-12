@@ -1,1 +1,41 @@
-var PREFIX='threadref-';var CACHE='threadref-v5';var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js'];self.addEventListener('install',function(e){  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});self.addEventListener('activate',function(e){  e.waitUntil(caches.keys().then(function(ks){    return Promise.all(ks.filter(function(k){return k.indexOf(PREFIX)===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));  }).then(function(){return self.clients.claim();}));});self.addEventListener('fetch',function(e){  if(e.request.method!=='GET') return;  if(e.request.mode==='navigate'){    e.respondWith(fetch(e.request).then(function(res){      var copy=res.clone();      caches.open(CACHE).then(function(c){c.put('./index.html',copy);});      return res;    }).catch(function(){return caches.open(CACHE).then(function(c){return c.match('./index.html');}).then(function(r){return r||Response.error();});}));    return;  }  /* the catalogue data files are network-first so a new catalogue arrives without a worker update */  if(/data-\d+\.js$/.test(e.request.url)){    e.respondWith(fetch(e.request,{cache:"no-store"}).then(function(res){      var copy=res.clone();      caches.open(CACHE).then(function(c){c.put(e.request,copy);});      return res;    }).catch(function(){return caches.open(CACHE).then(function(c){return c.match(e.request);});}));    return;  }  e.respondWith(caches.open(CACHE).then(function(c){    return c.match(e.request).then(function(hit){      return hit || fetch(e.request).then(function(res){        var copy=res.clone();        c.put(e.request,copy);        return res;
+var PREFIX='threadref-';
+var CACHE='threadref-v5';
+var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js'];
+self.addEventListener('install',function(e){
+  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
+});
+self.addEventListener('activate',function(e){
+  e.waitUntil(caches.keys().then(function(ks){
+    return Promise.all(ks.filter(function(k){return k.indexOf(PREFIX)===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));
+  }).then(function(){return self.clients.claim();}));
+});
+self.addEventListener('fetch',function(e){
+  if(e.request.method!=='GET') return;
+  if(e.request.mode==='navigate'){
+    e.respondWith(fetch(e.request).then(function(res){
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put('./index.html',copy);});
+      return res;
+    }).catch(function(){return caches.open(CACHE).then(function(c){return c.match('./index.html');}).then(function(r){return r||Response.error();});}));
+    return;
+  }
+  /* the catalogue data files are always fetched from the network, so a new catalogue
+     arrives on the next load even when the browser holds an older copy */
+  if(/data-\d+\.js$/.test(e.request.url)){
+    e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(res){
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put(e.request,copy);});
+      return res;
+    }).catch(function(){return caches.open(CACHE).then(function(c){return c.match(e.request);});}));
+    return;
+  }
+  e.respondWith(caches.open(CACHE).then(function(c){
+    return c.match(e.request).then(function(hit){
+      return hit || fetch(e.request).then(function(res){
+        var copy=res.clone();
+        c.put(e.request,copy);
+        return res;
+      }).catch(function(){return c.match('./index.html');});
+    });
+  }));
+});
