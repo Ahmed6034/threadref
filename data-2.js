@@ -818,3 +818,68 @@ window.TR_VER="2026-12-12g";
  }
 })();
 window.TR_VER="2026-12-12h";
+/* Release guard: a draft label that cannot be missed or dismissed, a clear split between the
+   catalogue build date and the manufacturer document revision, the document each row came from,
+   and a line saying a field decision needs the maker sheet and the job programme. */
+(function(){
+  var SRC={API5C1:'https://www.saigaogroup.com/uploads/file/api-05c1-standard.pdf',
+    TENARIS:'https://www.tenaris.com/media/0tphr3ga/tenarishydril-premium-connections-catalog.pdf',
+    PRECISION:'https://precision-llc.com/wp-content/uploads/2019/09/OG-3500-9.2ppf-P110-Data-Sheet-R2.pdf',
+    WEDGE511:'https://gulfenggy.com/wp-content/uploads/2025/05/511-3500.pdf',
+    DIMS:'https://www.octalsteel.com/pdf/steel-casing-pipe-dimensions-weight-chart.pdf',
+    TENARIS_BLUE:'https://www.tenaris.com/umbraco/surface/downloads/pdf?url=%2Fmedia%2Feqljxkqm%2Fbluebrochure.pdf',
+    JFE_LION:'https://www.jfe-steel.co.jp/en/products/pipes/catalog/e1e-017.pdf',
+    VAMBOOK:'https://www.vamservices.com/assets/downloads/VAM%C2%AE%20Book.pdf',
+    VAMTQ:'https://bo.tubular.nipponsteel.com/sites/default/files/media/document/2021-04/VAM_TOP_Torque_Table.pdf',
+    JFEBEAR:'https://jfetc.com/brochures/jfebear-brochure.pdf',
+    TJTORQUE:'https://img1.wsimg.com/blobby/go/5244be9e-620c-4300-83f0-7ef4ff9d00d7/TOOL%20JOINT%20MAKEUP%20TORQUE.pdf'};
+  function href(v){ if(!v) return ''; return SRC[v]||(/^https?:/.test(v)?v:''); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function built(){
+    var d=new Date();
+    return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  function banner(){
+    if(document.getElementById('draft-banner')) return;
+    var b=document.createElement('div');
+    b.id='draft-banner';
+    b.textContent='DRAFT - review only. Not for field use.';
+    b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483000;background:#b42318;color:#fff;font:800 13px/1.45 system-ui,-apple-system,sans-serif;padding:7px 10px;text-align:center;letter-spacing:.4px;box-shadow:0 1px 6px rgba(0,0,0,.25)';
+    document.body.appendChild(b);
+    document.body.style.paddingTop='34px';
+  }
+  function sheet(){
+    var s=document.querySelector('#sheet-root .sheet');
+    if(!s) return;
+    var hints=s.querySelectorAll('.hint');
+    for(var i=0;i<hints.length;i++){
+      var t=hints[i].textContent||'';
+      if(t.indexOf('Generated on')===0){
+        hints[i].textContent=t.replace('Generated on','Catalogue built on')+' \u00b7 the manufacturer document revision is separate, see Source';
+      }
+    }
+    if(s.getAttribute('data-guard')==='1') return;
+    s.setAttribute('data-guard','1');
+    var wrap=document.createElement('div');
+    var src=s.querySelectorAll('.kv');
+    var doc='',link='';
+    for(var j=0;j<src.length;j++){
+      var lab=(src[j].querySelector('span')||{}).textContent||'';
+      if(lab==='Document') doc=(src[j].querySelector('b')||{}).textContent||'';
+      if(lab==='Link'){var a=src[j].querySelector('a');if(a)link=a.getAttribute('href')||'';}
+    }
+    if(!link){ for(var k=0;k<src.length;k++){ var l2=(src[k].querySelector('span')||{}).textContent||''; if(/Second source/i.test(l2)){var a2=src[k].querySelector('a');if(a2)link=a2.getAttribute('href')||'';} } }
+    var html='<div style="background:#fdecea;border:1px solid #e0b4ae;color:#8a1c12;border-radius:10px;padding:9px 11px;margin:10px 0 6px;font:800 12px/1.4 system-ui,sans-serif">DRAFT \u00b7 review only \u00b7 not for field use</div>';
+    html+='<div class="hint">Catalogue built on '+built()+'. Values on this row come from '+(doc?esc(doc):'the source named under Source');
+    if(link) html+=' (<a href="'+esc(link)+'" target="_blank" rel="noopener">open document</a>)';
+    html+='. The document revision or edition is whatever that document states, not this build date.</div>';
+    html+='<div class="hint" style="margin-top:6px">A field decision needs the applicable manufacturer sheet and the approved job programme, not this app alone.</div>';
+    wrap.innerHTML=html;
+    var first=s.querySelector('.hint');
+    var anchor=first?first.nextSibling:s.firstChild;
+    while(wrap.firstChild) s.insertBefore(wrap.firstChild,anchor);
+  }
+  banner();
+  setInterval(function(){ banner(); sheet(); },200);
+  document.addEventListener('click',function(){ setTimeout(function(){ banner(); sheet(); },60); },true);
+})();
