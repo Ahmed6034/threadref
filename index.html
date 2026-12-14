@@ -807,7 +807,8 @@ function applyImport(){
     if(miss.length){skipped.push(miss.join(', '));return;}
     out.push(r);
   });
-  if(ui.mode==='replace')state.rows=out;else state.rows=state.rows.concat(out);
+  if(ui.mode==='replace')state.rows=out;
+  else{mergeTouched=false;state.rows=mergeWithBuiltins(state.rows.concat(out));}
   save();ui.parsed=null;ui.map=null;ui.raw='';
   toast('Imported '+out.length+' row'+(out.length===1?'':'s')+(skipped.length?', skipped '+skipped.length+' ('+skipped[0]+')':''));
   location.hash='#/search';render();
