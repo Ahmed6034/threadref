@@ -206,6 +206,35 @@ var DATA_VER='';
 function seedRows(){
   return ensureIds(DATA.map(function(r){var c=JSON.parse(JSON.stringify(r));c.seed=1;return c;}));
 }
+/* A row's origin decides whether it survives a reopen. The rows this build ships are rebuilt
+   from DATA every time, so a shipped row is never read back from the device. Rows the user
+   imported or restored are his and are kept, whatever source URL they cite. A row imported
+   from now on carries user:1. A row saved by an older build carries no marker: it is kept
+   unless it is the same maker, thread, size, weight and grade as a shipped row, which makes it
+   a stale copy of that shipped row rather than something he added. */
+function rowKey(r){
+  return [r.maker||'',r.thread||'',r.od===undefined||r.od===null?'':r.od,
+          r.weight===undefined||r.weight===null?'':r.weight,r.grade||''].join('|');
+}
+var mergeTouched=false;
+function mergeWithBuiltins(saved){
+  var seeds=seedRows(),byKey={},out=seeds.slice(),i,r,k,idx;
+  for(i=0;i<seeds.length;i++){byKey[rowKey(seeds[i])]=seeds[i];}
+  for(i=0;i<saved.length;i++){
+    r=saved[i];
+    if(!r||typeof r!=='object'||Array.isArray(r)){mergeTouched=true;continue;}
+    if(r.seed===1&&r.user!==1){mergeTouched=true;continue;}
+    k=rowKey(r);
+    if(byKey[k]){
+      if(r.user===1){idx=out.indexOf(byKey[k]);if(idx>=0){out[idx]=r;byKey[k]=r;}mergeTouched=true;}
+      else{mergeTouched=true;}
+      continue;
+    }
+    if(r.user!==1){r.user=1;mergeTouched=true;}
+    byKey[k]=r;out.push(r);
+  }
+  return out;
+}
 function load(){
   try{
     var raw=localStorage.getItem(STORE);
@@ -221,10 +250,8 @@ function load(){
         }
         /* The shipped catalogue is always rebuilt from this build's DATA, so a device that
            still holds an older copy gets the new rows. Rows the user imported are kept. */
-        var builtin={};DATA.forEach(function(r){if(r.sourceUrl)builtin[r.sourceUrl]=1;});
-        var mine=s.rows.filter(function(r){return !r.seed&&!(r.sourceUrl&&builtin[r.sourceUrl]);});
-        var rebuilt=seedRows().concat(mine);
-        if(rebuilt.length!==s.rows.length||s.dataVer!==DATA_VER){saveState({v:2,dataVer:DATA_VER,rows:rebuilt,filters:s.filters||{},lang:s.lang});}
+        var rebuilt=mergeWithBuiltins(s.rows);
+        if(mergeTouched||rebuilt.length!==s.rows.length||s.dataVer!==DATA_VER){saveState({v:2,dataVer:DATA_VER,rows:rebuilt,filters:s.filters||{},lang:s.lang});}
         s.rows=rebuilt;s.dataVer=DATA_VER;
         ensureIds(s.rows);
         return s;
@@ -282,7 +309,7 @@ function restoreKey(key){
   var o=null;
   try{o=JSON.parse(raw);}catch(e){o=null;}
   if(!o||!Array.isArray(o.rows)){toast('That copy cannot be read');return;}
-  state.rows=ensureIds(o.rows);save();closeSheet();render();toast('Restored '+state.rows.length+' rows');
+  mergeTouched=false;state.rows=mergeWithBuiltins(ensureIds(o.rows));save();closeSheet();render();toast('Restored '+state.rows.length+' rows');
 }
 function ensureIds(rows){rows.forEach(function(r){if(!r.id)r.id=uid();});return rows;}
 function saveState(s){
@@ -767,7 +794,7 @@ function applyImport(){
   var p=ui.parsed;if(!p)return;
   var out=[],skipped=[];
   p.rows.forEach(function(cells){
-    var r={id:uid(),ver:[]};
+    var r={id:uid(),ver:[],user:1};
     FIELDS.forEach(function(f){
       var idx=ui.map[f.k];
       if(idx===''||idx==null)return;
@@ -836,7 +863,7 @@ document.addEventListener('change',function(ev){
     if(Array.isArray(d)) d={rows:d};
     if(d&&d.data&&Array.isArray(d.data.rows)) d=d.data;
     if(!d||!Array.isArray(d.rows)){toast('The file opened but has no rows in it');return;}
-    state.rows=ensureIds(d.rows);save();render();toast('Restored '+d.rows.length+' rows');
+    mergeTouched=false;state.rows=mergeWithBuiltins(ensureIds(d.rows));save();render();toast('Restored '+d.rows.length+' rows');
   };f2.onerror=function(){toast('Could not read that file');};f2.readAsText(el.files[0]);return;}
 });
 document.addEventListener('click',function(ev){
@@ -862,7 +889,7 @@ document.addEventListener('click',function(ev){
   if(a==='recover'){openRecovery();return;}
   if(a==='restore-key'){restoreKey(el.getAttribute('data-key')||'');return;}
   if(a==='close-sheet'){closeSheet();return;}
-  if(a==='reset'){if(!confirm('Replace the rows on this device with the built-in data?'))return;state={v:2,rows:ensureIds(DATA.map(function(r){return JSON.parse(JSON.stringify(r));})),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};save();render();toast('Reset');return;}
+  if(a==='reset'){if(!confirm('Replace the rows on this device with the built-in data?'))return;state={v:2,rows:seedRows(),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};save();render();toast('Reset');return;}
   if(a==='copy-row'){var id=el.getAttribute('data-id');for(var i=0;i<state.rows.length;i++){if(state.rows[i].id===id){copyText(rowText(state.rows[i]),'Row copied');break;}}return;}
 });
 function copyText(t,m){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(m);},function(){fb(t,m);});return;}}catch(e){}fb(t,m);}
