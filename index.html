@@ -183,7 +183,8 @@ function load(){
   try{
     var raw=localStorage.getItem(STORE);
     if(raw){
-      var s=JSON.parse(raw);
+      var s=null;
+      try{s=JSON.parse(raw);}catch(pe){s=null;}
       if(s&&Array.isArray(s.rows)){
         if(!DATA.length){
           /* the catalogue files did not arrive: keep working from the copy saved on this device */
@@ -201,13 +202,71 @@ function load(){
         ensureIds(s.rows);
         return s;
       }
+      /* the stored value is there but cannot be read: keep the bytes, never write over them */
+      unreadableRaw=raw;
+      try{localStorage.setItem(STORE+'.unreadable',raw);}catch(e){}
+      var bk=null;
+      try{bk=JSON.parse(localStorage.getItem(STORE+'.bak'));}catch(e){}
+      if(bk&&Array.isArray(bk.rows)&&bk.rows.length){
+        recoveredFromBackup=true;
+        dataStale=!DATA.length;
+        ensureIds(bk.rows);
+        return bk;
+      }
+      return {v:2,dataVer:DATA_VER,rows:seedRows(),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};
     }
   }catch(e){}
   var fresh={v:2,dataVer:DATA_VER,rows:seedRows(),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};
   saveState(fresh);return fresh;
 }
+var unreadableRaw=null,recoveredFromBackup=false;
+function backupCandidates(){
+  var out=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k==='__probe__') continue;
+      var v=localStorage.getItem(k),o=null;
+      try{o=JSON.parse(v);}catch(e){o=null;}
+      if(!o||!Array.isArray(o.rows)) continue;
+      out.push({key:k,rows:o.rows.length});
+    }
+  }catch(e){}
+  out.sort(function(a,b){return b.rows-a.rows;});
+  return out;
+}
+function openRecovery(){
+  var list=backupCandidates(),body='';
+  body+='<div class="hint" style="margin:4px 0 8px">Every copy of the rows still on this device. Restoring one replaces what the app shows now.</div>';
+  if(!list.length){body+='<div class="hint">No other copy found on this device.</div>';}
+  list.forEach(function(c){
+    body+='<div class="row" style="justify-content:space-between;border-top:1px solid #e5e7eb;padding:8px 0">'+
+      '<span><b>'+esc(c.key)+'</b> <span class="hint">'+c.rows+' rows</span></span>'+
+      '<button class="btn ghost" data-action="restore-key" data-key="'+esc(c.key)+'">Restore</button></div>';
+  });
+  body+='<div class="row"><button class="btn" data-action="close-sheet">Close</button></div>';
+  $('#sheet-root').innerHTML='<div class="sheet-backdrop" data-action="close-sheet"></div>'+
+    '<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-head"><b>Recover rows</b>'+
+    '<button class="x" data-action="close-sheet" aria-label="Close">\u00d7</button></div>'+body+'</div>';
+}
+function restoreKey(key){
+  var raw=null;
+  try{raw=localStorage.getItem(key);}catch(e){}
+  var o=null;
+  try{o=JSON.parse(raw);}catch(e){o=null;}
+  if(!o||!Array.isArray(o.rows)){toast('That copy cannot be read');return;}
+  state.rows=ensureIds(o.rows);save();closeSheet();render();toast('Restored '+state.rows.length+' rows');
+}
 function ensureIds(rows){rows.forEach(function(r){if(!r.id)r.id=uid();});return rows;}
-function saveState(s){try{localStorage.setItem(STORE,JSON.stringify(s));}catch(e){}}
+function saveState(s){
+  var json=JSON.stringify(s),prev=null;
+  try{prev=localStorage.getItem(STORE);}catch(e){}
+  try{localStorage.setItem(STORE,json);}catch(e){}
+  if(prev&&prev!==json){
+    try{var pv=JSON.parse(prev);if(pv&&Array.isArray(pv.rows)&&pv.rows.length)localStorage.setItem(STORE+'.bak',prev);}catch(e2){}
+  }
+  unreadableRaw=null;recoveredFromBackup=false;
+}
 function save(){saveState(state);}
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
@@ -540,7 +599,9 @@ function viewImport(){
   }
   h+='<div class="card"><h2>Backup</h2><div class="row" style="margin-top:4px"><button class="btn ghost" data-action="export">Download JSON backup</button>'+
     '<label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input id="restore" type="file" accept=".json,application/json" style="display:none"></label>'+
-    '<button class="btn danger" data-action="reset">Reset to built-in data</button></div></div>';
+    '<button class="btn danger" data-action="reset">Reset to built-in data</button></div>'+
+    '<div class="hint" style="margin-top:8px">The copy this app keeps on its own lives inside this browser only and is lost if you clear the browser. The JSON file you download is the copy that survives.</div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn ghost" data-action="recover">Search this device for saved copies</button></div></div>';
   return h;
 }
 function splitLine(line,d){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else{q=!q;}}else if(c===d&&!q){out.push(cur);cur='';}else{cur+=c;}}out.push(cur);return out;}
@@ -635,7 +696,14 @@ document.addEventListener('change',function(ev){
       save();render();return;}
   if(el.getAttribute&&el.getAttribute('data-map')){ui.map[el.getAttribute('data-map')]=el.value;render();return;}
   if(el.id==='file'&&el.files&&el.files[0]){var fr=new FileReader();fr.onload=function(){ui.raw=String(fr.result||'');var p=parseTable(ui.raw);ui.parsed=p.err?null:p;ui.err=p.err||'';ui.map=p.err?null:guessMap(p.headers);render();};fr.readAsText(el.files[0]);return;}
-  if(el.id==='restore'&&el.files&&el.files[0]){var f2=new FileReader();f2.onload=function(){try{var d=JSON.parse(String(f2.result||''));if(!d||!Array.isArray(d.rows))throw 0;state.rows=d.rows;save();render();toast('Restored '+d.rows.length+' rows');}catch(e){toast('That file is not a backup');}};f2.readAsText(el.files[0]);return;}
+  if(el.id==='restore'&&el.files&&el.files[0]){var f2=new FileReader();f2.onload=function(){
+    var d=null;
+    try{d=JSON.parse(String(f2.result||''));}catch(e){toast('That file is not a JSON file, so it is not a ThreadRef backup');return;}
+    if(Array.isArray(d)) d={rows:d};
+    if(d&&d.data&&Array.isArray(d.data.rows)) d=d.data;
+    if(!d||!Array.isArray(d.rows)){toast('The file opened but has no rows in it');return;}
+    state.rows=ensureIds(d.rows);save();render();toast('Restored '+d.rows.length+' rows');
+  };f2.onerror=function(){toast('Could not read that file');};f2.readAsText(el.files[0]);return;}
 });
 document.addEventListener('click',function(ev){
   var el=ev.target.closest?ev.target.closest('[data-action],[data-row],[data-mode]'):null;
@@ -653,6 +721,9 @@ document.addEventListener('click',function(ev){
   if(a==='copy-cols'){copyText(columnList(),'Column list copied');return;}
   if(a==='dl-template'){download('thread-ref-template.csv',csvTemplate(),'text/csv');return;}
   if(a==='export'){download('thread-ref-backup.json',JSON.stringify({v:2,rows:state.rows},null,1),'application/json');return;}
+  if(a==='recover'){openRecovery();return;}
+  if(a==='restore-key'){restoreKey(el.getAttribute('data-key')||'');return;}
+  if(a==='close-sheet'){closeSheet();return;}
   if(a==='reset'){if(!confirm('Replace the rows on this device with the built-in data?'))return;state={v:2,rows:ensureIds(DATA.map(function(r){return JSON.parse(JSON.stringify(r));})),filters:{maker:'',thread:'',od:'',weight:'',grade:'',q:''}};save();render();toast('Reset');return;}
   if(a==='copy-row'){var id=el.getAttribute('data-id');for(var i=0;i<state.rows.length;i++){if(state.rows[i].id===id){copyText(rowText(state.rows[i]),'Row copied');break;}}return;}
 });
