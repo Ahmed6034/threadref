@@ -168,6 +168,8 @@ var FIELDS=[
   {k:'drift',     label:'Drift',                  unit:'in',    type:'num',  table:true, aliases:['drift','drift id','drift diameter','standard drift']},
   {k:'cplOD',     label:'Coupling OD',            unit:'in',    type:'num',  table:true, aliases:['coupling od','cpl od','connection od','coupling outside diameter']},
   {k:'cplID',     label:'Coupling ID',            unit:'in',    type:'num',  table:true, aliases:['coupling id','cpl id','connection id','coupling inside diameter']},
+  {k:'threadLen',  label:'Thread length',           unit:'in',    type:'num',  table:true, aliases:['thread length','length of thread','pin thread length','l1','l4','thread len','طول السيريد']},
+  {k:'threadLenDef', label:'Thread length as stated', unit:'',    type:'text', aliases:['thread length definition','length basis']},
   {k:'cplLen',    label:'Coupling length',        unit:'in',    type:'num',  aliases:['coupling length','cpl length','connection length']},
   {k:'makeupLoss',label:'Make-up loss',           unit:'in',    type:'num',  table:true, aliases:['make-up loss','makeup loss','make up loss']},
   {k:'torque',    label:'Make-up torque',         unit:'ft-lb', type:'num',  table:true, aliases:['torque','make-up torque','makeup torque','optimum torque','opt torque']},
@@ -187,8 +189,8 @@ function fieldByKey(k){for(var i=0;i<FIELDS.length;i++){if(FIELDS[i].k===k)retur
 /* Each row carries its own provenance. `ver` lists the fields the cited source actually states.
    A value present but not listed in `ver` is shown with a question mark; an empty field shows "not published". */
 var DATA=[];                 /* filled by the data files below */
-var DATA_FILES=['data-1.js','data-2.js','data-4.js','data-5.js','data-6.js','data-7.js','data-8.js','data-9.js','data-10.js','data-11.js','data-12.js','data-13.js','data-14.js'];
-var DATA_Q='?v=2026-12-15a';  /* bump when the data files change so browsers refetch them */
+var DATA_FILES=['data-1.js','data-2.js','data-4.js','data-5.js','data-6.js','data-7.js','data-8.js','data-9.js','data-10.js','data-11.js','data-12.js','data-13.js','data-14.js','data-15.js'];
+var DATA_Q='?v=2026-12-15b';  /* bump when the data files change so browsers refetch them */
 var dataStale=false;         /* true when the data files could not be reached */
 /* Drift option and pipe specification are stated by the cited standards:
    API RP 5C1 Table 1 lists the standard API drift diameter and the pipe is API 5CT. */
@@ -637,7 +639,7 @@ function viewSearch(){
    switch, and the source document under it. */
 var CDS=[
   {t:'Pipe body properties',keys:['od','weight','wall','pipeId','drift','driftType','grade','yieldStrength','material','pipeSpec']},
-  {t:'Connection properties',keys:['cplOD','cplID','cplLen','makeupLoss','clearance','tpi','taper','threadHeight','standoff']},
+  {t:'Connection properties',keys:['cplOD','cplID','cplLen','threadLen','threadLenDef','makeupLoss','clearance','tpi','taper','threadHeight','standoff']},
   {t:'Joint performances',keys:['jointStrength','torqueMin','torque','torqueMax']}
 ];
 var METRIC={'in':{f:25.4,u:'mm'},'lb/ft':{f:1.48816394,u:'kg/m'},'ft-lb':{f:1.35581795,u:'N\u00b7m'},'lbf':{f:0.0044482216,u:'kN'}};
