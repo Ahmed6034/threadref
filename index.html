@@ -167,6 +167,7 @@ var FIELDS=[
   {k:'wall',      label:'Wall thickness',         unit:'in',    type:'num',  aliases:['wall','wall thickness','wt in']},
   {k:'drift',     label:'Drift',                  unit:'in',    type:'num',  table:true, aliases:['drift','drift id','drift diameter','standard drift']},
   {k:'cplOD',     label:'Coupling OD',            unit:'in',    type:'num',  table:true, aliases:['coupling od','cpl od','connection od','coupling outside diameter']},
+  {k:'odLabel',    label:'OD label',              unit:'',      type:'text', aliases:['od label','outside diameter label']},
   {k:'cplID',     label:'Coupling ID',            unit:'in',    type:'num',  table:true, aliases:['coupling id','cpl id','connection id','coupling inside diameter']},
   {k:'threadLen',  label:'Thread length',           unit:'in',    type:'num',  table:true, aliases:['thread length','length of thread','pin thread length','l1','l4','thread len','طول السيريد']},
   {k:'threadLenDef', label:'Thread length as stated', unit:'',    type:'text', aliases:['thread length definition','length basis']},
@@ -189,8 +190,8 @@ function fieldByKey(k){for(var i=0;i<FIELDS.length;i++){if(FIELDS[i].k===k)retur
 /* Each row carries its own provenance. `ver` lists the fields the cited source actually states.
    A value present but not listed in `ver` is shown with a question mark; an empty field shows "not published". */
 var DATA=[];                 /* filled by the data files below */
-var DATA_FILES=['data-1.js','data-2.js','data-4.js','data-5.js','data-6.js','data-7.js','data-8.js','data-9.js','data-10.js','data-11.js','data-12.js','data-13.js','data-14.js','data-15.js','data-16.js','data-17.js','data-18.js','data-19.js','data-20.js','data-21.js'];
-var DATA_Q='?v=2026-12-16e';  /* bump when the data files change so browsers refetch them */
+var DATA_FILES=['data-1.js','data-2.js','data-4.js','data-5.js','data-6.js','data-7.js','data-8.js','data-9.js','data-10.js','data-11.js','data-12.js','data-13.js','data-14.js','data-15.js','data-16.js','data-17.js','data-18.js','data-19.js','data-20.js','data-21.js','data-22.js'];
+var DATA_Q='?v=2026-12-16f';  /* bump when the data files change so browsers refetch them */
 var dataStale=false;         /* true when the data files could not be reached */
 /* Drift option and pipe specification are stated by the cited standards:
    API RP 5C1 Table 1 lists the standard API drift diameter and the pipe is API 5CT. */
@@ -601,7 +602,9 @@ function cell(r,f){
 function tableHTML(rows){
   var cols=FIELDS.filter(function(f){return f.table;});
   var h='<div class="tw"><table><thead><tr>';
-  cols.forEach(function(f){h+='<th class="'+(f.type==='num'?'num':'')+'">'+esc(f.label)+(f.unit?' <span style="font-weight:500">('+esc(f.unit)+')</span>':'')+'</th>';});
+  var odl=null,odmixed=false;
+  rows.forEach(function(r){ if(r.odLabel){ if(odl===null){odl=r.odLabel;} else if(odl!==r.odLabel){odmixed=true;} } else if(r.cplOD!==undefined&&r.cplOD!==null&&r.cplOD!==''){odmixed=true;} });
+  cols.forEach(function(f){var lab=(f.k==='cplOD'&&!odmixed&&odl)?odl:f.label;h+='<th class="'+(f.type==='num'?'num':'')+'">'+esc(lab)+(f.unit?' <span style="font-weight:500">('+esc(f.unit)+')</span>':'')+'</th>';});
   h+='</tr></thead><tbody>';
   if(!rows.length){h+='<tr><td colspan="'+cols.length+'" style="cursor:default"><div class="empty">Nothing matches.</div></td></tr>';}
   rows.forEach(function(r){
@@ -689,7 +692,8 @@ function openDetail(id){
       var tag='';
       if(v&&!isVer(r,k)&&!(gap&&(k==='thread'||k==='od'||k==='weight'||k==='grade')))tag=' <span class="badge q2">unconfirmed</span>';
       var showUnit=f.unit&&!(mode==='metric'&&METRIC[f.unit]);
-      h+='<div class="kv"><span>'+esc(f.label)+(showUnit?' ('+esc(f.unit)+')':'')+'</span><b class="'+(v?'':'miss')+'">'+(v?esc(v)+tag:'not published')+'</b></div>';
+      var lab=(f.k==='cplOD'&&r.odLabel)?r.odLabel:f.label;
+      h+='<div class="kv"><span>'+esc(lab)+(showUnit?' ('+esc(f.unit)+')':'')+'</span><b class="'+(v?'':'miss')+'">'+(v?esc(v)+tag:'not published')+'</b></div>';
     });
   });
   h+='<div class="sec-t">Source</div>';
