@@ -1,6 +1,6 @@
 var PREFIX='threadref-';
-var CACHE='threadref-v37';
-var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js','./data-4.js','./data-5.js','./data-6.js','./data-7.js','./data-8.js','./data-9.js','./data-10.js','./data-11.js','./data-12.js','./data-13.js','./data-14.js','./data-15.js','./data-16.js','./data-17.js','./data-18.js','./data-19.js','./data-20.js','./data-21.js','./data-22.js','./data-23.js','./data-24.js','./data-25.js','./data-26.js','./data-27.js','./data-28.js','./data-29.js','./data-30.js'];
+var CACHE='threadref-v38';
+var ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./data-1.js','./data-2.js','./data-4.js','./data-5.js','./data-6.js','./data-7.js','./data-8.js','./data-9.js','./data-10.js','./data-11.js','./data-12.js','./data-13.js','./data-14.js','./data-15.js','./data-16.js','./data-17.js','./data-18.js','./data-19.js','./data-20.js','./data-21.js','./data-22.js','./data-23.js','./data-24.js','./data-25.js','./data-26.js','./data-27.js','./data-28.js','./data-29.js','./data-30.js','./data-31.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });
