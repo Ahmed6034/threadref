@@ -634,7 +634,7 @@ function viewSearch(){
     '<div class="row" style="margin-top:10px"><button class="btn ghost" data-action="clear-filters">Clear filters</button></div></div>';
   h+='<div class="card" style="padding:10px 12px"><div class="row" style="align-items:center"><b id="count-line" style="font-size:13.5px">'+rows.length+' of '+state.rows.length+' connections</b><div class="spacer"></div><span class="hint hide-sm">Tap a row for the full data and its source</span></div></div>';
   h+='<div id="rows-host">'+tableHTML(rows)+'</div>';
-  h+='<div class="card" style="margin-top:12px"><div class="hint">A value marked <sup class="q">?</sup> is shown but not confirmed by the cited source. <b>not published</b> means the source does not state it. <b>needs sheet</b> means no public source exists for that connection yet. <b>unresolved</b> means the sources held disagree on the figure; both are recorded in the row's note.</div></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="hint">A value marked <sup class="q">?</sup> is shown but not confirmed by the cited source. <b>not published</b> means the source does not state it. <b>needs sheet</b> means no public source exists for that connection yet. <b>unresolved</b> means the sources held disagree on the figure; both are recorded in the row note.</div></div>';
   return h;
 }
 /* The result screen follows the layout of the makers' own connection data sheets
