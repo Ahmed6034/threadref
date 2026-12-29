@@ -19,7 +19,7 @@
     r.tpi=5;
     var note=(r.notes||"");
     var sent=" Threads per inch 5 from the JFE Steel JFELION size table, PDF page 4, Thrds/in column, for the 7-5/8 in 35.80 lb/ft row. This row carries the wall the JFE generator prints (0.465 in) where the catalogue prints 0.460 in for the same weight; the pitch is set by the size, so the printed row is used.";
-    if(note.indexOf("Thrds/in")<0) note=note.replace(/s+$/,"")+sent;
+    if(note.indexOf("Thrds/in")<0) note=note.trimEnd()+sent;
     r.notes=note;
     set++;
   });
